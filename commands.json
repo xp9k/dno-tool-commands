@@ -3537,7 +3537,7 @@
                             {
                                 "background": true,
                                 "desktop_session": true,
-                                "text": "chromium-browser \"%param1%\" --incognito --start-fullscreen\n",
+                                "text": "chromium-browser \"%param1%\" --incognito",
                                 "type": "ssh"
                             },
                             {
@@ -3546,13 +3546,30 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Открывает указанный сайт\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.\n\nБраузер запускается отдельным SSH-шагом с флагом «Запустить и не ждать» (background: true); задержки и последующая автоматизация выполняются с ожиданием завершения.",
+                        "description": "Открывает указанный сайт через Chrome",
                         "iid": "9756ed88ebcb49899a10693eaf46dbb8",
-                        "name": "Открыть сайт",
+                        "name": "Открыть сайт через Chrome",
                         "params": [
                             "URL сайта"
                         ],
                         "timeout": 15
+                    },
+                    {
+                        "commands": [
+                            {
+                                "background": true,
+                                "desktop_session": true,
+                                "text": "exec xdg-open \"%param1%\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "",
+                        "iid": "69e9d0119f7b4358b51ddb3605c58bd0",
+                        "name": "Открыть сайт через дефолтный браузер",
+                        "params": [
+                            "Адрес сайта"
+                        ],
+                        "timeout": 30
                     },
                     {
                         "commands": [
@@ -3568,9 +3585,9 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Открывает указанный сайт\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.\n\nБраузер запускается отдельным SSH-шагом с флагом «Запустить и не ждать» (background: true); задержки и последующая автоматизация выполняются с ожиданием завершения.",
+                        "description": "Открывает указанный сайт\nчерез Chrome в полноэкранном режиме",
                         "iid": "3f2977b497da425ebe31a1f9bb3f7992",
-                        "name": "Открыть сайт на весь экран",
+                        "name": "Открыть сайт через Chrome на весь экран",
                         "params": [
                             "URL сайта"
                         ],
@@ -4447,6 +4464,27 @@
                         "iid": "d62be9e040ee4cfb863d0d2350c6ff39",
                         "name": "rosa-iso-info",
                         "timeout": 10
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "%param1%::%login%@%hostname%:%active_home%",
+                                "type": "sftp"
+                            },
+                            {
+                                "background": true,
+                                "desktop_session": true,
+                                "text": "set -e\nfilename=$(printf '%s' '%param1:filename:base64%' | base64 -d)\nfile=\"$HOME/$filename\"\ntest -f \"$file\" || { printf 'Файл не найден: %s\\n' \"$file\" >&2; exit 1; }\ntest -r \"$file\" || { printf 'Нет прав чтения файла: %s\\n' \"$file\" >&2; exit 1; }\nprintf 'Открытие файла от пользователя %s: %s\\n' \"$USER\" \"$file\"\nexec xdg-open \"$file\"\n",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "",
+                        "iid": "2da706aa09bc43a2a8a67f699a68e4c4",
+                        "name": "Отправить и открыть файл",
+                        "params": [
+                            "file:Файл для отправки"
+                        ],
+                        "timeout": 30
                     }
                 ]
             },
@@ -4549,6 +4587,36 @@
                         "description": "Установка учебной версии КОМПАС-3D v25 из репозитория АСКОН по умолчанию. Требуется лицензия вендора. Пакет install-kompas-v25 после установки не удалять.",
                         "iid": "9f7004cadb0842c5bc3681125939e5c0",
                         "name": "Установить КОМПАС-3D v25 (Учебная)",
+                        "timeout": 3600
+                    },
+                    {
+                        "commands": [
+                            {
+                                "background": false,
+                                "desktop_session": false,
+                                "text": "dnf install -y install-kompas-v25",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "",
+                        "iid": "0e7d8c3c9d0b40cc996f6afd9c1a9dc3",
+                        "name": "Только установка пакета (Без установки самого Компаса)",
+                        "params": [],
+                        "timeout": 3600
+                    },
+                    {
+                        "commands": [
+                            {
+                                "background": false,
+                                "desktop_session": false,
+                                "text": "KOMPAS_INSTALL=study install-kompas-v25",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "",
+                        "iid": "ab6681b2df0a49869b1495e5b88b2779",
+                        "name": "Установка компаса (пакет должен быть установлен)",
+                        "params": [],
                         "timeout": 3600
                     }
                 ]
@@ -4698,7 +4766,7 @@
                     {
                         "commands": [
                             {
-                                "background": false,
+                                "background": true,
                                 "desktop_session": false,
                                 "text": "dnf --refresh makecache\ndnf up -y mwts-*",
                                 "type": "ssh"
@@ -4880,6 +4948,6 @@
         "params": [
             "Текст команды"
         ],
-        "timeout": 60
+        "timeout": 7200
     }
 ]
