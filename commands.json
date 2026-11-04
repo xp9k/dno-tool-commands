@@ -302,19 +302,19 @@
                             {
                                 "commands": [
                                     {
-                                        "text": ".\\packages\\%param1%.rpm::%login%@%hostname%:/tmp/%param1%.rpm",
+                                        "text": "%param1%::%login%@%hostname%:/tmp/%param1:filename%",
                                         "type": "sftp"
                                     },
                                     {
-                                        "text": "rpm -ivh /tmp/%param1%.rpm && rm -f /tmp/%param1%.rpm",
+                                        "text": "package=\"/tmp/$(printf '%s' '%param1:filename:base64%' | base64 -d)\"\nrpm -ivh \"$package\"\nrc=$?\nrm -f \"$package\"\nexit $rc",
                                         "type": "ssh"
                                     }
                                 ],
-                                "description": "Загружает RPM файл через SFTP и устанавливает его",
+                                "description": "Копирует выбранный RPM-пакет на хост и устанавливает его",
                                 "iid": "a0674a1323d74f81930ffbb9567ce8a4",
                                 "name": "Загрузить и установить RPM",
                                 "params": [
-                                    "Имя RPM файла (без .rpm)"
+                                    "file:RPM-пакет"
                                 ],
                                 "timeout": 180
                             },
@@ -411,18 +411,6 @@
                                 "iid": "f2124fa1775743f0aa8e90240ab17552",
                                 "name": "check-update",
                                 "timeout": 60
-                            },
-                            {
-                                "commands": [
-                                    {
-                                        "text": "xfs_repair -n /dev/sda1",
-                                        "type": "ssh"
-                                    }
-                                ],
-                                "description": "Проверка XFS без записи",
-                                "iid": "feb0c36deb644341b43ad512a9819901",
-                                "name": "xfs_repair (dry-run)",
-                                "timeout": 300
                             },
                             {
                                 "commands": [
@@ -610,7 +598,7 @@
                         ],
                         "description": "Показывает последние 100 строк логов службы",
                         "iid": "fbb03c874f8b47c98fb595eb4eb8e612",
-                        "name": "Логи службы (live)",
+                        "name": "Логи службы (100 строк)",
                         "params": [
                             "Имя службы"
                         ],
@@ -964,7 +952,7 @@
                             {
                                 "commands": [
                                     {
-                                        "text": "# Получаем список уникальных пользователей, выполнивших вход\nusers=$(who | awk '{print $1}' | sort -u)\n\nfor user in $users; do\n    if [ \"$user\" = \"root\" ]; then\n        continue\n    fi\n    user_info=$(grep \"^$user:\" /etc/passwd 2>/dev/null)\n    echo -e \"Информация о пользователе $user:\"\n    if [ -n \"$user_info\" ]; then\n        echo \"Имя пользователя: $(echo $user_info | cut -d: -f1)\"\n        echo \"UID: $(echo $user_info | cut -d: -f3)\"\n        echo \"GID: $(echo $user_info | cut -d: -f4)\"\n        echo \"Полное имя/описание: $(echo $user_info | cut -d: -f5)\"\n        echo \"Домашний каталог: $(echo $user_info | cut -d: -f6)\"\n        echo \"Оболочка входа: $(echo $user_info | cut -d: -f7)\"\n    else\n        echo \"Информация не найдена в /etc/passwd\\n\"\n    fi\ndone",
+                                        "text": "# Получаем список уникальных пользователей, выполнивших вход\nusers=$(who | awk '{print $1}' | sort -u)\n\nfor user in $users; do\n    if [ \"$user\" = \"root\" ]; then\n        continue\n    fi\n    user_info=$(grep \"^$user:\" /etc/passwd 2>/dev/null)\n    echo -e \"Информация о пользователе $user:\"\n    if [ -n \"$user_info\" ]; then\n        echo \"Имя пользователя: $(echo $user_info | cut -d: -f1)\"\n        echo \"UID: $(echo $user_info | cut -d: -f3)\"\n        echo \"GID: $(echo $user_info | cut -d: -f4)\"\n        echo \"Полное имя/описание: $(echo $user_info | cut -d: -f5)\"\n        echo \"Домашний каталог: $(echo $user_info | cut -d: -f6)\"\n        echo \"Оболочка входа: $(echo $user_info | cut -d: -f7)\"\n    else\n        echo \"Информация не найдена в /etc/passwd\"\n    fi\ndone",
                                         "type": "ssh"
                                     }
                                 ],
@@ -1007,7 +995,7 @@
                             {
                                 "commands": [
                                     {
-                                        "text": "user=%param1%\npassword=%param2%\nuseradd \"$user\"\nchpasswd<<<\"$user:$password\"",
+                                        "text": "user=$(printf '%s' '%param1:base64%' | base64 -d)\npassword=$(printf '%s' '%param2:base64%' | base64 -d)\nuseradd -m \"$user\" || exit 1\nprintf '%s:%s\\n' \"$user\" \"$password\" | chpasswd || exit 1\necho \"Пользователь $user создан\"",
                                         "type": "ssh"
                                     }
                                 ],
@@ -1023,11 +1011,11 @@
                             {
                                 "commands": [
                                     {
-                                        "text": "user=%param1%\nuserdel -rf $user\nrm -rfv /home/$user",
+                                        "text": "user=$(printf '%s' '%param1:base64%' | base64 -d)\ncase \"$user\" in\n    ''|-*|*/*|.|..) echo \"Ошибка: недопустимое имя пользователя «$user»\"; exit 1 ;;\nesac\nif ! entry=$(getent passwd \"$user\"); then\n    echo \"Ошибка: пользователь $user не найден\"\n    exit 1\nfi\nuid=$(echo \"$entry\" | cut -d: -f3)\nmin=$(awk '$1 == \"UID_MIN\" {print $2}' /etc/login.defs 2>/dev/null)\nif [ \"$uid\" -lt \"${min:-1000}\" ]; then\n    echo \"Ошибка: $user - системная учётная запись (UID $uid), удаление запрещено\"\n    exit 1\nfi\nuserdel -rf \"$user\" || exit 1\nif [ -d \"/home/$user\" ]; then\n    rm -rf -- \"/home/$user\"\nfi\necho \"Пользователь $user удалён\"",
                                         "type": "ssh"
                                     }
                                 ],
-                                "description": "Удаляет пользователя и его домашний каталог",
+                                "description": "Удаляет пользователя и его домашний каталог. Системные учётные записи (UID меньше UID_MIN из /etc/login.defs) не удаляются",
                                 "iid": "031e2f1fba73443eb9cb897106e971f4",
                                 "name": "Удалить пользователя",
                                 "params": [
@@ -1038,7 +1026,7 @@
                             {
                                 "commands": [
                                     {
-                                        "text": "chpasswd<<<\"%param1%:%param2%\"",
+                                        "text": "user=$(printf '%s' '%param1:base64%' | base64 -d)\npassword=$(printf '%s' '%param2:base64%' | base64 -d)\nif ! id \"$user\" >/dev/null 2>&1; then\n    echo \"Ошибка: пользователь $user не найден\"\n    exit 1\nfi\nprintf '%s:%s\\n' \"$user\" \"$password\" | chpasswd || exit 1\necho \"Пароль пользователя $user изменён\"",
                                         "type": "ssh"
                                     }
                                 ],
@@ -1166,7 +1154,7 @@
                                         "type": "ssh"
                                     }
                                 ],
-                                "description": "Пересоздаёт пользователя, сохраняя UID, GID, домашний каталог, оболочку и пароль",
+                                "description": "Пересоздаёт пользователя с прежними UID, GID, путём домашнего каталога, оболочкой и паролем. Содержимое домашнего каталога удаляется",
                                 "iid": "b43af5632b0e470b8b21cb657a0e3230",
                                 "name": "Пересоздание пользователя с сохранением ID",
                                 "params": [
@@ -1270,7 +1258,7 @@
                     {
                         "commands": [
                             {
-                                "text": "dnf in -y sssd adcli realmd\nrealm discover %param1%\necho \"%param2%\" | realm join -U Administrator %param1%",
+                                "text": "domain=$(printf '%s' '%param1:base64%' | base64 -d)\npassword=$(printf '%s' '%param2:base64%' | base64 -d)\ndnf in -y sssd adcli realmd || exit 1\nrealm discover \"$domain\" || exit 1\nprintf '%s\\n' \"$password\" | realm join -U Administrator \"$domain\"",
                                 "type": "ssh"
                             }
                         ],
@@ -1389,7 +1377,7 @@
                             {
                                 "commands": [
                                     {
-                                        "text": "ps -ef | grep ssh",
+                                        "text": "ps -ef | grep '[s]sh'",
                                         "type": "ssh"
                                     }
                                 ],
@@ -1636,7 +1624,7 @@
                             {
                                 "commands": [
                                     {
-                                        "text": "sudo bash -c 'echo \"root\" > /etc/ssh/denyusers'",
+                                        "text": "if [ -f /etc/ssh/denyusers ]; then\n    sed -i '/^[[:space:]]*root[[:space:]]*$/d' /etc/ssh/denyusers\n    echo \"root убран из /etc/ssh/denyusers\"\nfi",
                                         "type": "ssh"
                                     },
                                     {
@@ -1644,11 +1632,15 @@
                                         "type": "ssh"
                                     },
                                     {
+                                        "text": "sshd -t",
+                                        "type": "ssh"
+                                    },
+                                    {
                                         "text": "systemctl restart sshd",
                                         "type": "ssh"
                                     }
                                 ],
-                                "description": "Разрешить вход root по SSH",
+                                "description": "Разрешает вход root по SSH: убирает root из /etc/ssh/denyusers, включает PermitRootLogin и перезапускает sshd после проверки конфигурации",
                                 "iid": "3a870f3e438c4a709f9fadcc877f2796",
                                 "name": "Разрешить root SSH",
                                 "timeout": 30
@@ -1699,11 +1691,11 @@
                             {
                                 "commands": [
                                     {
-                                        "text": "rm -f ~/.ssh/authorized_keys",
+                                        "text": "home=$(getent passwd '%login%' | cut -d: -f6)\nfile=\"$home/.ssh/authorized_keys\"\nif [ -f \"$file\" ]; then\n    backup=\"$file.bak-$(date +%Y%m%d_%H%M%S)\"\n    mv -- \"$file\" \"$backup\" || exit 1\n    echo \"Ключи удалены, копия: $backup\"\nelse\n    echo \"Файл $file не найден\"\nfi",
                                         "type": "ssh"
                                     }
                                 ],
-                                "description": "Удалить все SSH ключи пользователя",
+                                "description": "Удаляет все ключи из ~/.ssh/authorized_keys учётной записи подключения, копия сохраняется рядом. Ключ DNO Tool тоже удаляется: дальше вход на хост возможен только по паролю",
                                 "iid": "1364ae7f08df41f280b71a194517083f",
                                 "name": "Удалить SSH ключи",
                                 "timeout": 10
@@ -2339,7 +2331,7 @@
                     {
                         "commands": [
                             {
-                                "text": "nmcli device wifi connect \"%param1%\" password \"%param2%\"",
+                                "text": "ssid=$(printf '%s' '%param1:base64%' | base64 -d)\npassword=$(printf '%s' '%param2:base64%' | base64 -d)\nnmcli device wifi connect \"$ssid\" password \"$password\"",
                                 "type": "ssh"
                             }
                         ],
@@ -2944,26 +2936,47 @@
                     {
                         "commands": [
                             {
-                                "text": "smartctl -a /dev/sda",
+                                "text": "smartctl -a /dev/%param1%",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "S.M.A.R.T. диска",
+                        "description": "Состояние диска по S.M.A.R.T.",
                         "iid": "0b80d8bd63384e0a97043a1572cd0e66",
-                        "name": "S.M.A.R.T. /dev/sda",
+                        "name": "S.M.A.R.T. диска",
+                        "params": [
+                            "Диск (например sda или nvme0n1)"
+                        ],
                         "timeout": 30
                     },
                     {
                         "commands": [
                             {
-                                "text": "hdparm -I /dev/sda",
+                                "text": "hdparm -I /dev/%param1%",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Информация о диске",
+                        "description": "Информация о SATA-диске (hdparm; для NVMe не подходит)",
                         "iid": "c388d943676e47579faeb1e6d3a704af",
                         "name": "hdparm диска",
+                        "params": [
+                            "Диск (например sda)"
+                        ],
                         "timeout": 15
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "xfs_repair -n /dev/%param1%",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Проверяет файловую систему XFS без исправлений. Раздел должен быть отмонтирован",
+                        "iid": "feb0c36deb644341b43ad512a9819901",
+                        "name": "xfs_repair (только проверка)",
+                        "params": [
+                            "Раздел XFS (например sda1)"
+                        ],
+                        "timeout": 300
                     }
                 ]
             },
@@ -3140,17 +3153,21 @@
                     {
                         "commands": [
                             {
-                                "text": "tar -czf /tmp/etc_backup_$(date +%Y%m%d_%H%M).tar.gz /etc",
+                                "text": "archive=/tmp/dno-etc-backup.tar.gz\numask 077\ntar -czf \"$archive\" -C / etc\nrc=$?\nif [ \"$rc\" -gt 1 ]; then\n    echo \"Ошибка tar (код $rc)\"\n    exit \"$rc\"\nfi\nchown '%login%' \"$archive\"\necho \"Архив создан: $archive\"",
                                 "type": "ssh"
                             },
                             {
-                                "text": "%login%@%hostname%:/tmp/etc_backup_*.tar.gz::./backups/",
+                                "text": "%login%@%hostname%:/tmp/dno-etc-backup.tar.gz::~/dno-tool-backups/%host%_etc_%date%.tar.gz",
                                 "type": "sftp"
+                            },
+                            {
+                                "text": "rm -f /tmp/dno-etc-backup.tar.gz",
+                                "type": "ssh"
                             }
                         ],
-                        "description": "Создаёт бекап конфигурации /etc",
+                        "description": "Архивирует /etc и скачивает архив на машину оператора: ~/dno-tool-backups/<хост>_etc_<дата>.tar.gz",
                         "iid": "14a5d3c3b14749ea85523c1398efd065",
-                        "name": "Бекап /etc",
+                        "name": "Бэкап /etc",
                         "timeout": 120
                     },
                     {
@@ -3168,17 +3185,18 @@
                     {
                         "commands": [
                             {
-                                "text": "dd if=/dev/%param1% of=/tmp/disk_backup_$(date +%Y%m%d).img bs=1M status=progress",
+                                "text": "dev=\"/dev/$(printf '%s' '%param1:base64%' | base64 -d)\"\ndir=$(printf '%s' '%param2:base64%' | base64 -d)\nif [ ! -b \"$dev\" ]; then\n    echo \"Ошибка: $dev не является блочным устройством\"\n    exit 1\nfi\nif [ ! -d \"$dir\" ]; then\n    echo \"Ошибка: каталог $dir не найден\"\n    exit 1\nfi\ntarget=$(df --output=source \"$dir\" | tail -1)\nif lsblk -nrso NAME \"$target\" 2>/dev/null | grep -Fxq -- \"$(basename \"$dev\")\"; then\n    echo \"Ошибка: каталог $dir находится на копируемом устройстве $dev\"\n    exit 1\nfi\nneed=$(blockdev --getsize64 \"$dev\")\nfree=$(df --output=avail -B1 \"$dir\" | tail -1)\nif [ \"$free\" -lt \"$need\" ]; then\n    echo \"Ошибка: в $dir свободно $((free / 1048576)) МиБ, нужно $((need / 1048576)) МиБ\"\n    exit 1\nfi\nimage=\"$dir/disk_$(basename \"$dev\")_$(date +%Y%m%d_%H%M%S).img\"\ndd if=\"$dev\" of=\"$image\" bs=4M conv=fsync status=progress || exit 1\necho \"Образ сохранён: $image\"",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Создать образ диска",
+                        "description": "Снимает образ диска командой dd в каталог на другом диске. Перед запуском проверяет, что каталог не на копируемом диске и места хватает. Задача ждёт до 2 часов",
                         "iid": "847e817a3c4b4e6eaaa2e42656ca28d6",
                         "name": "Образ диска",
                         "params": [
-                            "Устройство (sda, nvme0n1)"
+                            "Устройство (sda, nvme0n1)",
+                            "Каталог для образа на другом диске (например /mnt/backup)"
                         ],
-                        "timeout": 3600
+                        "timeout": 7200
                     }
                 ]
             },
@@ -3187,17 +3205,21 @@
                     {
                         "commands": [
                             {
-                                "text": "user=\"%param1%\"\nif [ ! -d \"/home/$user\" ]; then\n    echo \"Ошибка: папка /home/$user не существует\"\n    exit 1\nfi\ntimestamp=$(date +%Y%m%d_%H%M)\narchive_name=\"backup_${user}_${timestamp}.tar.gz\"\ntar -czf \"/tmp/${archive_name}\" -C /home \"$user\"\necho \"Бекап создан: /tmp/${archive_name}\"",
+                                "text": "user=$(printf '%s' '%param1:base64%' | base64 -d)\ncase \"$user\" in\n    ''|-*|*/*|.|..) echo \"Ошибка: недопустимое имя пользователя «$user»\"; exit 1 ;;\nesac\nif [ ! -d \"/home/$user\" ]; then\n    echo \"Ошибка: папка /home/$user не существует\"\n    exit 1\nfi\narchive=\"/tmp/dno-home-backup-$user.tar.gz\"\numask 077\ntar -czf \"$archive\" -C /home \"$user\"\nrc=$?\nif [ \"$rc\" -gt 1 ]; then\n    echo \"Ошибка tar (код $rc)\"\n    exit \"$rc\"\nfi\nchown '%login%' \"$archive\"\necho \"Бэкап создан: $archive\"",
                                 "type": "ssh"
                             },
                             {
-                                "text": "%login%@%hostname%:/tmp/backup_%param1%_*.tar.gz::./backups/",
+                                "text": "%login%@%hostname%:/tmp/dno-home-backup-%param1%.tar.gz::~/dno-tool-backups/%host%_%param1%_%date%.tar.gz",
                                 "type": "sftp"
+                            },
+                            {
+                                "text": "rm -f \"/tmp/dno-home-backup-$(printf '%s' '%param1:base64%' | base64 -d).tar.gz\"",
+                                "type": "ssh"
                             }
                         ],
-                        "description": "Создаёт бекап домашнего каталога пользователя",
+                        "description": "Архивирует /home/<пользователь> и скачивает архив на машину оператора: ~/dno-tool-backups/<хост>_<пользователь>_<дата>.tar.gz. Вернуть данные можно задачей «Восстановление пользователя»",
                         "iid": "7072edacd53341199d6c997c6a99770a",
-                        "name": "Бекап пользователя",
+                        "name": "Бэкап пользователя",
                         "params": [
                             "Имя пользователя"
                         ],
@@ -3206,19 +3228,20 @@
                     {
                         "commands": [
                             {
-                                "text": ".\\backups\\%host%_%param1%.tar.gz %login%@%hostname%:/tmp/restore.tar.gz",
+                                "text": "%param2%::%login%@%hostname%:/tmp/dno-home-restore-%param1%.tar.gz",
                                 "type": "sftp"
                             },
                             {
-                                "text": "user=\"%param1%\"\nrm -rf \"/home/$user\"\nmkdir -p \"/home/$user\"\ntar -xzf /tmp/restore.tar.gz -C /home\nchown -R \"$user:$user\" \"/home/$user\"\nchmod -R 755 \"/home/$user\"\nrm -f /tmp/restore.tar.gz\necho \"Восстановление завершено\"",
+                                "text": "user=$(printf '%s' '%param1:base64%' | base64 -d)\narchive=\"/tmp/dno-home-restore-$user.tar.gz\"\nwork=\"\"\ncleanup() {\n    rm -f \"$archive\"\n    if [ -n \"$work\" ]; then rm -rf -- \"$work\"; fi\n    return 0\n}\ntrap cleanup EXIT\ncase \"$user\" in\n    ''|-*|*/*|.|..) echo \"Ошибка: недопустимое имя пользователя «$user»\"; exit 1 ;;\nesac\nif ! id \"$user\" >/dev/null 2>&1; then\n    echo \"Ошибка: пользователь $user не найден\"\n    exit 1\nfi\nif loginctl list-users --no-legend 2>/dev/null | awk '{print $2}' | grep -Fxq -- \"$user\"; then\n    echo \"Ошибка: пользователь $user в системе, сначала завершите его сеансы\"\n    exit 1\nfi\nif ! tar -tzf \"$archive\" >/dev/null; then\n    echo \"Ошибка: архив повреждён\"\n    exit 1\nfi\nif ! tar -tzf \"$archive\" | cut -d/ -f1 | grep -Fxq -- \"$user\"; then\n    echo \"Ошибка: в архиве нет каталога $user/ - это архив другого пользователя?\"\n    exit 1\nfi\nwork=$(mktemp -d /home/.dno-restore.XXXXXX) || exit 1\nif ! tar -xzf \"$archive\" -C \"$work\" \"$user\"; then\n    echo \"Ошибка распаковки, домашний каталог не изменён\"\n    exit 1\nfi\nif [ -e \"/home/$user\" ]; then\n    mv -- \"/home/$user\" \"$work/previous\" || exit 1\nfi\nif ! mv -- \"$work/$user\" \"/home/$user\"; then\n    if [ -e \"$work/previous\" ]; then mv -- \"$work/previous\" \"/home/$user\"; fi\n    echo \"Ошибка: не удалось заменить каталог, прежний возвращён\"\n    exit 1\nfi\nchown -R \"$user:\" \"/home/$user\"\nif command -v restorecon >/dev/null 2>&1; then restorecon -R \"/home/$user\"; fi\necho \"Домашний каталог /home/$user восстановлен из архива\"",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Восстанавливает домашний каталог из бекапа",
+                        "description": "Восстанавливает /home/<пользователь> из архива задачи «Бэкап пользователя». Архив проверяется и распаковывается во временный каталог; прежний домашний каталог заменяется только после успешной распаковки. Пользователь не должен быть в системе",
                         "iid": "f509af6cd9e64b2c9645fdb8ecbf696a",
                         "name": "Восстановление пользователя",
                         "params": [
-                            "Имя пользователя"
+                            "Имя пользователя",
+                            "file:Архив бэкапа (.tar.gz)"
                         ],
                         "timeout": 300
                     }
@@ -3229,7 +3252,7 @@
                     {
                         "commands": [
                             {
-                                "text": "dnf list installed > /tmp/installed_packages_$(date +%Y%m%d).txt",
+                                "text": "dnf list installed > /tmp/installed_packages_$(date +%Y%m%d).txt && echo \"Сохранено: /tmp/installed_packages_$(date +%Y%m%d).txt\"",
                                 "type": "ssh"
                             }
                         ],
@@ -3241,7 +3264,7 @@
                     {
                         "commands": [
                             {
-                                "text": "rpm -qa --qf \"%%{NAME}\\n\" | sort > /tmp/rpm_packages_$(date +%Y%m%d).txt",
+                                "text": "rpm -qa --qf \"%{NAME}\\n\" | sort > /tmp/rpm_packages_$(date +%Y%m%d).txt && echo \"Сохранено: /tmp/rpm_packages_$(date +%Y%m%d).txt\"",
                                 "type": "ssh"
                             }
                         ],
@@ -3261,19 +3284,19 @@
                     {
                         "commands": [
                             {
-                                "text": ".\\scripts\\%param1%.sh::%login%@%hostname%:/tmp/%param1%.sh",
+                                "text": "%param1%::%login%@%hostname%:/tmp/%param1:filename%",
                                 "type": "sftp"
                             },
                             {
-                                "text": "chmod +x /tmp/%param1%.sh\nbash /tmp/%param1%.sh",
+                                "text": "script=\"/tmp/$(printf '%s' '%param1:filename:base64%' | base64 -d)\"\nbash \"$script\"\nrc=$?\nrm -f \"$script\"\nexit $rc",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Загружает и выполняет скрипт",
+                        "description": "Копирует выбранный скрипт на хост, выполняет его через bash и удаляет",
                         "iid": "e720ce8b7fa14c62bfe93898c9682adf",
                         "name": "Выполнить скрипт",
                         "params": [
-                            "Имя скрипта (без .sh)"
+                            "file:Скрипт (.sh)"
                         ],
                         "timeout": 300
                     },
@@ -3311,13 +3334,13 @@
                     {
                         "commands": [
                             {
-                                "text": "echo \"%param1%\" | crontab -",
+                                "text": "line=$(printf '%s' '%param1:base64%' | base64 -d)\ncurrent=$(crontab -l 2>/dev/null)\nif printf '%s\\n' \"$current\" | grep -Fxq -- \"$line\"; then\n    echo \"Такая задача уже есть\"\n    exit 0\nfi\n{ if [ -n \"$current\" ]; then printf '%s\\n' \"$current\"; fi; printf '%s\\n' \"$line\"; } | crontab - || exit 1\necho \"Задача добавлена:\"\ncrontab -l",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Устанавливает задачу cron",
+                        "description": "Добавляет строку в crontab; существующие задачи сохраняются",
                         "iid": "e7d954cc246e40a68f616f5da379f461",
-                        "name": "crontab установить",
+                        "name": "crontab добавить",
                         "params": [
                             "Строка cron (например: */5 * * * * /path/to/script.sh)"
                         ],
@@ -3354,23 +3377,24 @@
                     {
                         "commands": [
                             {
-                                "text": "./%param1%_public_key.pem::%login%@%hostname%:./%param1%_public_key.pem",
+                                "text": "%param2%::%login%@%hostname%:/tmp/dno-veyon-public-key.pem",
                                 "type": "sftp"
                             },
                             {
-                                "text": "veyon-cli authkeys import \"%param1%/public\" \"./%param1%_public_key.pem\"\nveyon-cli authkeys setaccessgroup \"%param1%/public\" \"wheel\"\nveyon-cli config set Authentication/Method 1\nveyon-cli config set Service/HideTrayIcon true\nveyon-cli config set Service/RemoteConnectionNotifications false\nveyon-cli config set Service/FailedAuthenticationNotifications false\nveyon-cli config set Service/ClipboardSynchronizationDisabled true\nveyon-cli config set Service/MultiSession true",
+                                "text": "key=/tmp/dno-veyon-public-key.pem\nveyon-cli authkeys import \"%param1%/public\" \"$key\"\nveyon-cli authkeys setaccessgroup \"%param1%/public\" \"wheel\"\nveyon-cli config set Authentication/Method 1\nveyon-cli config set Service/HideTrayIcon true\nveyon-cli config set Service/RemoteConnectionNotifications false\nveyon-cli config set Service/FailedAuthenticationNotifications false\nveyon-cli config set Service/ClipboardSynchronizationDisabled true\nveyon-cli config set Service/MultiSession true",
                                 "type": "ssh"
                             },
                             {
-                                "text": "rm -fv ./%param1%_public_key.pem",
+                                "text": "rm -f /tmp/dno-veyon-public-key.pem",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Копирование ключа и первичная настройка",
+                        "description": "Импортирует выбранный публичный ключ Veyon и выполняет первичную настройку",
                         "iid": "1b7a3e58a15f4e66bc1229e08e2ff8dd",
                         "name": "Настройка",
                         "params": [
-                            "Имя ключа (без _public_key)"
+                            "Имя ключа (без _public_key)",
+                            "file:Публичный ключ (.pem)"
                         ],
                         "timeout": 60
                     },
@@ -3425,15 +3449,11 @@
                     {
                         "commands": [
                             {
-                                "text": "#!/bin/bash\n\n# --- CONFIGURATION ---\nLOCATION_NAME=\"%param1%\"\n# ---------------------\n\n# 1. Check if the location already exists\necho \"Проверяю наличие Места: $LOCATION_NAME...\"\n\nif veyon-cli networkobjects list | grep -wq $LOCATION_NAME; then\n  echo \"Такое Место уже существует\"\nelse\n  echo \"Создаю $LOCATION_NAME\"\n  veyon-cli networkobjects add location $LOCATION_NAME\nfi\n\n# 2. Add computers to the location\necho \"Добавляю хост $LOCATION_NAME...\"\n\nveyon-cli networkobjects add computer \"%name%\" \"%ip%\" \"%mac%\" \"%param1%\"\n\necho \"Готово! Надо перезагрузить Мастер для применения изменений.\"",
-                                "type": "local"
-                            },
-                            {
-                                "text": "sleep 1",
+                                "text": "LOCATION_NAME=$(printf '%s' '%param1:base64%' | base64 -d)\nMAC=\"%mac%\"\n[ \"$MAC\" = \"unknown\" ] && MAC=\"\"\n# Шаг выполняется для всех хостов одновременно: конфигурацию Veyon меняем по очереди.\nexec 9>\"${TMPDIR:-/tmp}/dno-veyon-networkobjects.lock\"\nflock 9\nif veyon-cli networkobjects list | grep -Fqw -- \"$LOCATION_NAME\"; then\n    echo \"Место «$LOCATION_NAME» уже существует\"\nelse\n    echo \"Создаю место «$LOCATION_NAME»\"\n    veyon-cli networkobjects add location \"$LOCATION_NAME\" || exit 1\nfi\necho \"Добавляю хост %name% (%ip%) в «$LOCATION_NAME»\"\nveyon-cli networkobjects add computer \"%name%\" \"%ip%\" \"$MAC\" \"$LOCATION_NAME\" || exit 1\necho \"Готово. Перезапустите Veyon Master, чтобы увидеть изменения.\"",
                                 "type": "local"
                             }
                         ],
-                        "description": "Добавляет текущий хост в указанную категорию Veyon на машине оператора",
+                        "description": "Добавляет хост в указанное место Veyon на машине оператора. Работает только у оператора с Linux: шаг выполняется локально через sh",
                         "iid": "ced37348dc12410580a6dd95cd02a71b",
                         "name": "Добавить в Veyon",
                         "params": [
@@ -3452,23 +3472,25 @@
                     {
                         "commands": [
                             {
-                                "text": ".\\wallpaper.jpg::%login%@%hostname%:/usr/share/wallpapers/wallpaper.jpg",
+                                "text": "%param1%::%login%@%hostname%:/tmp/%param1:filename%",
                                 "type": "sftp"
                             },
                             {
-                                "text": "chmod 644 /usr/share/wallpapers/wallpaper.jpg\n",
+                                "text": "name=$(printf '%s' '%param1:filename:base64%' | base64 -d)\ninstall -m 0644 -D \"/tmp/$name\" \"/usr/share/wallpapers/$name\" || exit 1\nrm -f \"/tmp/$name\"",
                                 "type": "ssh"
                             },
                             {
                                 "desktop_session": true,
-                                "text": "timeout 15 plasma-apply-wallpaperimage \"/usr/share/wallpapers/wallpaper.jpg\"\n",
+                                "text": "timeout 15 plasma-apply-wallpaperimage \"/usr/share/wallpapers/$(printf '%s' '%param1:filename:base64%' | base64 -d)\"",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Загружает и устанавливает свои обои\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "description": "Копирует выбранное изображение в /usr/share/wallpapers и ставит его обоями\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "a2945251754548b3baefe58c810d1907",
                         "name": "Установить свои обои",
-                        "params": [],
+                        "params": [
+                            "file:Изображение"
+                        ],
                         "timeout": 60
                     },
                     {
@@ -3491,7 +3513,7 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Устанавливает обои всем пользователям\n\nУстанавливает обои только владельцу выбранного сеанса. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "description": "Устанавливает обои пользователю, вошедшему в систему\n\nУстанавливает обои только владельцу выбранного сеанса. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "997d68615bf84d4cb7e761ebe53d194d",
                         "name": "Обои текущего пользователя (автоопределение пользователя)",
                         "timeout": 30
@@ -3563,7 +3585,7 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "",
+                        "description": "Открывает указанный сайт в браузере по умолчанию у пользователя, вошедшего в систему\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "69e9d0119f7b4358b51ddb3605c58bd0",
                         "name": "Открыть сайт через дефолтный браузер",
                         "params": [
@@ -3596,7 +3618,7 @@
                     {
                         "commands": [
                             {
-                                "text": "user=%param1%\nprofile=\"/home/$user/.bash_profile\"\ntouch \"$profile\"\nif grep -q CHROMIUM_USER_FLAGS \"$profile\"; then\n    sed -i -r 's/(CHROMIUM_USER_FLAGS=).*/\\1\"--incognito\"/' \"$profile\"\nelse\n    echo 'export CHROMIUM_USER_FLAGS=\"--incognito\"' >> \"$profile\"\nfi\necho \"Режим инкогнито включён для пользователя $user\"",
+                                "text": "user=$(printf '%s' '%param1:base64%' | base64 -d)\nhome=$(getent passwd \"$user\" | cut -d: -f6)\nif [ -z \"$home\" ] || [ ! -d \"$home\" ]; then\n    echo \"Ошибка: пользователь «$user» или его домашний каталог не найден\"\n    exit 1\nfi\nprofile=\"$home/.bash_profile\"\ntouch \"$profile\"\nif grep -q CHROMIUM_USER_FLAGS \"$profile\"; then\n    sed -i -r 's/(CHROMIUM_USER_FLAGS=).*/\\1\"--incognito\"/' \"$profile\"\nelse\n    echo 'export CHROMIUM_USER_FLAGS=\"--incognito\"' >> \"$profile\"\nfi\nchown \"$user:\" \"$profile\"\necho \"Режим инкогнито включён для пользователя $user\"",
                                 "type": "ssh"
                             }
                         ],
@@ -3625,7 +3647,7 @@
                     {
                         "commands": [
                             {
-                                "text": "pkill -f chrome",
+                                "text": "# Скобки в шаблоне не дают pkill найти собственную оболочку команды.\nif pkill -f '[c]hrom(e|ium)'; then\n    echo \"Chrome/Chromium закрыт\"\nelse\n    echo \"Chrome/Chromium не запущен\"\nfi",
                                 "type": "ssh"
                             }
                         ],
@@ -3637,21 +3659,20 @@
                     {
                         "commands": [
                             {
-                                "text": "mkdir -p /etc/chromium/policies/managed/",
-                                "type": "ssh"
-                            },
-                            {
-                                "text": "./chrome/policies.json::%login%@%hostname%:/etc/chromium/policies/managed/policies.json",
+                                "text": "%param1%::%login%@%hostname%:/tmp/dno-browser-policies.json",
                                 "type": "sftp"
                             },
                             {
-                                "text": "mkdir -p /etc/opt/yandex/browser/policies/managed\ncp /etc/chromium/policies/managed/* /etc/opt/yandex/browser/policies/managed",
+                                "text": "policies=/tmp/dno-browser-policies.json\ninstall -m 0644 -D \"$policies\" /etc/chromium/policies/managed/policies.json || exit 1\ninstall -m 0644 -D \"$policies\" /etc/opt/yandex/browser/policies/managed/policies.json || exit 1\nrm -f \"$policies\"\necho \"Политики установлены для Chromium и Яндекс Браузера\"",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Устанавливает политики браузера",
+                        "description": "Устанавливает выбранный файл политик для Chromium и Яндекс Браузера",
                         "iid": "10503453948f4a52bd8882508e9f4884",
                         "name": "Политики браузера",
+                        "params": [
+                            "file:Файл политик (policies.json)"
+                        ],
                         "timeout": 30
                     }
                 ]
@@ -3661,7 +3682,7 @@
                     {
                         "commands": [
                             {
-                                "text": "py-ini-config set -c -v /home/%param1%/.config/mimeapps.list \"Added Associations\" \"application/pdf\" \"kde5-okularApplication_pdf.desktop\"\npy-ini-config set -c -v /home/%param1%/.config/mimeapps.list \"Default Applications\" \"application/pdf\" \"kde5-okularApplication_pdf.desktop\"",
+                                "text": "user=$(printf '%s' '%param1:base64%' | base64 -d)\nhome=$(getent passwd \"$user\" | cut -d: -f6)\nif [ -z \"$home\" ] || [ ! -d \"$home\" ]; then\n    echo \"Ошибка: пользователь «$user» или его домашний каталог не найден\"\n    exit 1\nfi\nmkdir -p \"$home/.config\"\nchown \"$user:\" \"$home/.config\"\npy-ini-config set -c -v \"$home/.config/mimeapps.list\" \"Added Associations\" \"application/pdf\" \"kde5-okularApplication_pdf.desktop\"\npy-ini-config set -c -v \"$home/.config/mimeapps.list\" \"Default Applications\" \"application/pdf\" \"kde5-okularApplication_pdf.desktop\"\nchown \"$user:\" \"$home/.config/mimeapps.list\"",
                                 "type": "ssh"
                             }
                         ],
@@ -3690,11 +3711,11 @@
                     {
                         "commands": [
                             {
-                                "text": "xdg-mime default org.kde.okular.desktop application/pdf",
+                                "text": "if ! command -v py-ini-config >/dev/null 2>&1; then\n    dnf install -y py-ini-config || exit 1\nfi\nmkdir -p /etc/xdg\npy-ini-config set -c -v /etc/xdg/mimeapps.list \"Default Applications\" \"application/pdf\" \"org.kde.okular.desktop\"",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Устанавливает Okular для PDF системно",
+                        "description": "Назначает Okular программой для PDF по умолчанию для всех пользователей (/etc/xdg/mimeapps.list). Личный выбор пользователя имеет приоритет",
                         "iid": "b0eec104288046ada9c05a210860de92",
                         "name": "PDF в Okular (системно)",
                         "timeout": 10
@@ -3733,13 +3754,13 @@
                     {
                         "commands": [
                             {
-                                "text": "loginctl lock-session",
+                                "text": "loginctl lock-sessions",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Блокирует текущую сессию",
+                        "description": "Блокирует экран во всех графических сеансах",
                         "iid": "1b66d74eab364668a2cc277ca3a0f9c1",
-                        "name": "Заблокировать сессию",
+                        "name": "Заблокировать сеансы",
                         "timeout": 10
                     },
                     {
@@ -3762,11 +3783,11 @@
                     {
                         "commands": [
                             {
-                                "text": "py-ini-config set /home/%param1%/.config/kxkbrc Layout DisplayNames АНГ,РУС,НЕМ\npy-ini-config set /home/%param1%/.config/kxkbrc Layout LayoutList us,ru,de\npy-ini-config set /home/%param1%/.config/kxkbrc Layout VariantList ,,\nsystemctl restart sddm",
+                                "text": "user=$(printf '%s' '%param1:base64%' | base64 -d)\nhome=$(getent passwd \"$user\" | cut -d: -f6)\nif [ -z \"$home\" ] || [ ! -d \"$home\" ]; then\n    echo \"Ошибка: пользователь «$user» или его домашний каталог не найден\"\n    exit 1\nfi\npy-ini-config set \"$home/.config/kxkbrc\" Layout DisplayNames АНГ,РУС,НЕМ\npy-ini-config set \"$home/.config/kxkbrc\" Layout LayoutList us,ru,de\npy-ini-config set \"$home/.config/kxkbrc\" Layout VariantList ,,\nchown \"$user:\" \"$home/.config/kxkbrc\"\nsystemctl restart sddm",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Добавляет английскую и немецкую раскладки клавиатуры для пользователя\n\nСоседний автоматический вариант: «Добавление языка (автоопределение пользователя)».",
+                        "description": "Добавляет английскую и немецкую раскладки клавиатуры для пользователя. Перезапускает SDDM: графические сеансы завершатся\n\nСоседний автоматический вариант: «Добавление языка (автоопределение пользователя)».",
                         "iid": "badd720008ca4dcaba294af9ed1ac3aa",
                         "name": "Добавление языка",
                         "params": [
@@ -3795,11 +3816,11 @@
                     {
                         "commands": [
                             {
-                                "text": "py-ini-config set /home/%param1%/.config/kxkbrc Layout DisplayNames АНГ,РУС\npy-ini-config set /home/%param1%/.config/kxkbrc Layout LayoutList us,ru\npy-ini-config set /home/%param1%/.config/kxkbrc Layout VariantList ,\n#loginctl terminate-user %param1%\nsystemctl restart sddm",
+                                "text": "user=$(printf '%s' '%param1:base64%' | base64 -d)\nhome=$(getent passwd \"$user\" | cut -d: -f6)\nif [ -z \"$home\" ] || [ ! -d \"$home\" ]; then\n    echo \"Ошибка: пользователь «$user» или его домашний каталог не найден\"\n    exit 1\nfi\npy-ini-config set \"$home/.config/kxkbrc\" Layout DisplayNames АНГ,РУС\npy-ini-config set \"$home/.config/kxkbrc\" Layout LayoutList us,ru\npy-ini-config set \"$home/.config/kxkbrc\" Layout VariantList ,\nchown \"$user:\" \"$home/.config/kxkbrc\"\nsystemctl restart sddm",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Оставляет только английскую и русскую раскладки клавиатуры\n\nСоседний автоматический вариант: «Удаление языка (автоопределение пользователя)».",
+                        "description": "Оставляет только английскую и русскую раскладки клавиатуры. Перезапускает SDDM: графические сеансы завершатся\n\nСоседний автоматический вариант: «Удаление языка (автоопределение пользователя)».",
                         "iid": "728d076ca5db41c09c91c5eed8b84d0e",
                         "name": "Удаление языка",
                         "params": [
@@ -3832,7 +3853,7 @@
                     {
                         "commands": [
                             {
-                                "text": "chattr +i /home/%param1%/.config/plasma-org.kde.plasma.desktop-appletsrc\n#chattr +i /home/%param1%/.config/systemsettingsrc\nchattr +i /home/%param1%/.config/kcmfontsrc\nchattr +i /home/%param1%/.config/kdeglobals\nchattr +i /home/%param1%/default.png\n# chattr +i '/home/%param1%/Рабочий стол'\necho 'Рабочий стол пользователя %param1% заблокироан. Удалить домашнюю папку учетной записи не удастся!'",
+                                "text": "chattr +i /home/%param1%/.config/plasma-org.kde.plasma.desktop-appletsrc\n#chattr +i /home/%param1%/.config/systemsettingsrc\nchattr +i /home/%param1%/.config/kcmfontsrc\nchattr +i /home/%param1%/.config/kdeglobals\nchattr +i /home/%param1%/default.png\n# chattr +i '/home/%param1%/Рабочий стол'\necho 'Рабочий стол пользователя %param1% заблокирован. Удалить домашнюю папку учетной записи не удастся!'",
                                 "type": "ssh"
                             }
                         ],
@@ -3847,7 +3868,7 @@
                     {
                         "commands": [
                             {
-                                "text": "chattr -i /home/%param1%/.config/plasma-org.kde.plasma.desktop-appletsrc\nchattr -i /home/%param1%/.config/systemsettingsrc\nchattr -i /home/%param1%/.config/kcmfontsrc\nchattr -i /home/%param1%/.config/kdeglobals\nchattr -i /home/%param1%/default.png\nchattr -i '/home/%param1%/Рабочий стол'\necho 'Рабочй стол пользователя %param1% разблокирован!'",
+                                "text": "chattr -i /home/%param1%/.config/plasma-org.kde.plasma.desktop-appletsrc\nchattr -i /home/%param1%/.config/systemsettingsrc\nchattr -i /home/%param1%/.config/kcmfontsrc\nchattr -i /home/%param1%/.config/kdeglobals\nchattr -i /home/%param1%/default.png\nchattr -i '/home/%param1%/Рабочий стол'\necho 'Рабочий стол пользователя %param1% разблокирован!'",
                                 "type": "ssh"
                             }
                         ],
@@ -4330,6 +4351,463 @@
         ]
     },
     {
+        "Comp Cab Setup": [
+            {
+                "Работы учеников": [
+                    {
+                        "commands": [
+                            {
+                                "desktop_session": true,
+                                "text": "desktop=$(xdg-user-dir DESKTOP 2>/dev/null)\nif [ -z \"$desktop\" ] || [ \"$desktop\" = \"$HOME\" ]; then\n    if [ -d \"$HOME/Desktop\" ] && [ ! -d \"$HOME/Рабочий стол\" ]; then\n        desktop=\"$HOME/Desktop\"\n    else\n        desktop=\"$HOME/Рабочий стол\"\n    fi\nfi\nmkdir -p \"$desktop/Сдать работы\" \"$desktop/Задания\" || exit 1\necho \"Папки созданы на рабочем столе $desktop\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Создаёт на рабочем столе ученика папку «Сдать работы» (из неё собираются работы) и папку «Задания» (в неё раздаются задания). Ученик - пользователь, вошедший в систему на хосте\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "iid": "3d752fd7d04b445082545df63d4db60d",
+                        "name": "Создать папки «Сдать работы» и «Задания»",
+                        "params": [],
+                        "timeout": 30
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "stage=/var/tmp/dno-works\nrm -rf -- \"$stage\"\nmkdir -m 1777 -- \"$stage\" || exit 1",
+                                "type": "ssh"
+                            },
+                            {
+                                "desktop_session": true,
+                                "text": "desktop=$(xdg-user-dir DESKTOP 2>/dev/null)\nif [ -z \"$desktop\" ] || [ \"$desktop\" = \"$HOME\" ]; then\n    if [ -d \"$HOME/Desktop\" ] && [ ! -d \"$HOME/Рабочий стол\" ]; then\n        desktop=\"$HOME/Desktop\"\n    else\n        desktop=\"$HOME/Рабочий стол\"\n    fi\nfi\nworks=\"$desktop/Сдать работы\"\nmkdir -p \"$works\" || exit 1\numask 022\ncp -r -- \"$works/.\" /var/tmp/dno-works/ || exit 1\nchmod -R a+rX /var/tmp/dno-works/. 2>/dev/null\ncount=$(find /var/tmp/dno-works -type f | wc -l)\necho \"Ученик $USER: файлов к сбору - $count\"",
+                                "type": "ssh"
+                            },
+                            {
+                                "text": "%login%@%hostname%:/var/tmp/dno-works/::~/Работы/%date%/%param1%/%name%",
+                                "type": "sftp"
+                            },
+                            {
+                                "text": "rm -rf /var/tmp/dno-works",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Копирует содержимое папки «Сдать работы» с рабочего стола ученика на компьютер учителя: ~/Работы/<дата>/<название работы>/<имя хоста>. Папки внутри сохраняются, ссылки пропускаются. Повторный сбор в тот же день с тем же названием обновляет файлы. Если папки у ученика нет, она создаётся пустой. Ученик - пользователь, вошедший в систему на хосте\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "iid": "76b45458aa1f4b59820658afb47e0d6c",
+                        "name": "Собрать работы",
+                        "params": [
+                            "Название работы (например «7А Алгебра»)"
+                        ],
+                        "timeout": 600
+                    },
+                    {
+                        "commands": [
+                            {
+                                "desktop_session": true,
+                                "text": "desktop=$(xdg-user-dir DESKTOP 2>/dev/null)\nif [ -z \"$desktop\" ] || [ \"$desktop\" = \"$HOME\" ]; then\n    if [ -d \"$HOME/Desktop\" ] && [ ! -d \"$HOME/Рабочий стол\" ]; then\n        desktop=\"$HOME/Desktop\"\n    else\n        desktop=\"$HOME/Рабочий стол\"\n    fi\nfi\nfolder=\"$desktop/Сдать работы\"\nif [ -d \"$folder\" ]; then\n    find \"$folder\" -mindepth 1 -delete || exit 1\nfi\nmkdir -p \"$folder\"\necho \"Папка очищена: $folder\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Удаляет всё из папки «Сдать работы» на рабочем столе ученика. Ученик - пользователь, вошедший в систему на хосте\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "iid": "49165f5dd22a4994b1b34436f54675b3",
+                        "name": "Очистить «Сдать работы»",
+                        "params": [],
+                        "timeout": 30
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "%param1%::%login%@%hostname%:/var/tmp/dno-task-%param1:filename%",
+                                "type": "sftp"
+                            },
+                            {
+                                "desktop_session": true,
+                                "text": "desktop=$(xdg-user-dir DESKTOP 2>/dev/null)\nif [ -z \"$desktop\" ] || [ \"$desktop\" = \"$HOME\" ]; then\n    if [ -d \"$HOME/Desktop\" ] && [ ! -d \"$HOME/Рабочий стол\" ]; then\n        desktop=\"$HOME/Desktop\"\n    else\n        desktop=\"$HOME/Рабочий стол\"\n    fi\nfi\nname=$(printf '%s' '%param1:filename:base64%' | base64 -d)\nmkdir -p \"$desktop/Задания\" || exit 1\ncp -- \"/var/tmp/dno-task-$name\" \"$desktop/Задания/$name\" || exit 1\necho \"Файл «$name» скопирован в $desktop/Задания\"",
+                                "type": "ssh"
+                            },
+                            {
+                                "text": "rm -f \"/var/tmp/dno-task-$(printf '%s' '%param1:filename:base64%' | base64 -d)\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Копирует выбранный файл в папку «Задания» на рабочем столе ученика. Ученик - пользователь, вошедший в систему на хосте\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "iid": "cd7021b26f9c4c48b090fb811bce92f7",
+                        "name": "Раздать задание",
+                        "params": [
+                            "file:Файл задания"
+                        ],
+                        "timeout": 300
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "%param1%::%login%@%hostname%:/var/tmp/dno-task-%param1:filename%",
+                                "type": "sftp"
+                            },
+                            {
+                                "desktop_session": true,
+                                "text": "desktop=$(xdg-user-dir DESKTOP 2>/dev/null)\nif [ -z \"$desktop\" ] || [ \"$desktop\" = \"$HOME\" ]; then\n    if [ -d \"$HOME/Desktop\" ] && [ ! -d \"$HOME/Рабочий стол\" ]; then\n        desktop=\"$HOME/Desktop\"\n    else\n        desktop=\"$HOME/Рабочий стол\"\n    fi\nfi\nname=$(printf '%s' '%param1:filename:base64%' | base64 -d)\nmkdir -p \"$desktop/Сдать работы\" || exit 1\ncp -- \"/var/tmp/dno-task-$name\" \"$desktop/Сдать работы/$name\" || exit 1\necho \"Файл «$name» скопирован в $desktop/Сдать работы\"",
+                                "type": "ssh"
+                            },
+                            {
+                                "text": "rm -f \"/var/tmp/dno-task-$(printf '%s' '%param1:filename:base64%' | base64 -d)\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Копирует выбранный файл обратно в папку «Сдать работы» на рабочем столе ученика. Ученик - пользователь, вошедший в систему на хосте\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "iid": "d12714dd8e69462aaccc8f1c76c65ef6",
+                        "name": "Вернуть на доработку",
+                        "params": [
+                            "file:Файл для доработки"
+                        ],
+                        "timeout": 300
+                    },
+                    {
+                        "commands": [
+                            {
+                                "desktop_session": true,
+                                "text": "desktop=$(xdg-user-dir DESKTOP 2>/dev/null)\nif [ -z \"$desktop\" ] || [ \"$desktop\" = \"$HOME\" ]; then\n    if [ -d \"$HOME/Desktop\" ] && [ ! -d \"$HOME/Рабочий стол\" ]; then\n        desktop=\"$HOME/Desktop\"\n    else\n        desktop=\"$HOME/Рабочий стол\"\n    fi\nfi\nfolder=\"$desktop/Задания\"\nif [ -d \"$folder\" ]; then\n    find \"$folder\" -mindepth 1 -delete || exit 1\nfi\nmkdir -p \"$folder\"\necho \"Папка очищена: $folder\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Удаляет всё из папки «Задания» на рабочем столе ученика. Ученик - пользователь, вошедший в систему на хосте\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "iid": "037dc05d6a2743bd95aa94f8aa9a037a",
+                        "name": "Очистить «Задания»",
+                        "params": [],
+                        "timeout": 30
+                    }
+                ]
+            },
+            {
+                "Сеанс ученика": [
+                    {
+                        "commands": [
+                            {
+                                "background": true,
+                                "desktop_session": true,
+                                "text": "name=$(cat <<'DNO_HOST_NAME'\n%name%\nDNO_HOST_NAME\n)\ntext=$(printf '%s\\n%s' \"$name\" \"%ip%\")\nif command -v kdialog >/dev/null 2>&1; then\n    exec timeout 60 kdialog --title \"Имя компьютера\" --msgbox \"$text\"\nelif command -v zenity >/dev/null 2>&1; then\n    exec timeout 60 zenity --info --title=\"Имя компьютера\" --text=\"$text\"\nelse\n    exec notify-send \"Имя компьютера\" \"$text\"\nfi",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Показывает на экране окно с именем компьютера из списка DNO Tool и его адресом; окно закрывается само через минуту\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "iid": "1be94dbc58f9412097130d2b062fce65",
+                        "name": "Показать имя компьютера",
+                        "params": [],
+                        "timeout": 30
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "if ! command -v pactl >/dev/null 2>&1 && ! command -v amixer >/dev/null 2>&1; then\n    dnf install -y pulseaudio-utils || exit 1\nfi",
+                                "type": "ssh"
+                            },
+                            {
+                                "desktop_session": true,
+                                "text": "changed=\"\"\nif command -v pactl >/dev/null 2>&1 && pactl set-sink-mute @DEFAULT_SINK@ 1; then\n    changed=1\nfi\nif command -v amixer >/dev/null 2>&1 && amixer -q set Master mute 2>/dev/null; then\n    changed=1\nfi\nif [ -z \"$changed\" ]; then\n    echo \"Ошибка: звук недоступен (нет pactl и amixer или нет звуковой карты)\"\n    exit 1\nfi\necho \"Звук выключен у пользователя $USER\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Выключает звук в сеансе ученика. Ученик может включить его снова\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "iid": "13dda0162efd4eaf9da5a2b805027bcb",
+                        "name": "Выключить звук",
+                        "params": [],
+                        "timeout": 120
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "if ! command -v pactl >/dev/null 2>&1 && ! command -v amixer >/dev/null 2>&1; then\n    dnf install -y pulseaudio-utils || exit 1\nfi",
+                                "type": "ssh"
+                            },
+                            {
+                                "desktop_session": true,
+                                "text": "changed=\"\"\nif command -v pactl >/dev/null 2>&1 && pactl set-sink-mute @DEFAULT_SINK@ 0; then\n    changed=1\nfi\nif command -v amixer >/dev/null 2>&1 && amixer -q set Master unmute 2>/dev/null; then\n    changed=1\nfi\nif [ -z \"$changed\" ]; then\n    echo \"Ошибка: звук недоступен (нет pactl и amixer или нет звуковой карты)\"\n    exit 1\nfi\necho \"Звук включён у пользователя $USER\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Включает звук в сеансе ученика\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "iid": "18f518b255e345edb26a2100ee9aedb0",
+                        "name": "Включить звук",
+                        "params": [],
+                        "timeout": 120
+                    },
+                    {
+                        "commands": [
+                            {
+                                "desktop_session": true,
+                                "text": "for tool in qdbus qdbus6 qdbus-qt6; do\n    command -v \"$tool\" >/dev/null 2>&1 || continue\n    if \"$tool\" org.kde.klipper /klipper org.kde.klipper.klipper.clearClipboardHistory >/dev/null 2>&1; then\n        \"$tool\" org.kde.klipper /klipper org.kde.klipper.klipper.clearClipboardContents >/dev/null 2>&1\n        echo \"Буфер обмена очищен у пользователя $USER\"\n        exit 0\n    fi\ndone\necho \"Ошибка: Klipper недоступен (не KDE Plasma или буфер обмена отключён)\"\nexit 1",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Очищает буфер обмена и его историю (Klipper, KDE Plasma)\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "iid": "947be119650f4110bc41bfc55157131b",
+                        "name": "Очистить буфер обмена",
+                        "params": [],
+                        "timeout": 30
+                    }
+                ]
+            },
+            {
+                "Рабочий стол": [
+                    {
+                        "commands": [
+                            {
+                                "text": "file=\"%active_home%/.config/plasma-org.kde.plasma.desktop-appletsrc\"\nif [ ! -f \"$file\" ] || [ -L \"$file\" ]; then\n    echo \"Ошибка: нет файла настроек рабочего стола $file\"\n    exit 1\nfi\ngroup=$(id -gn '%active_user%') || exit 1\nchown \"root:$group\" \"$file\" || exit 1\nchmod 0440 \"$file\" || exit 1\necho \"Изменения рабочего стола у %active_user% сохраняться не будут: после перезагрузки вернётся текущий вид\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Файл настроек рабочего стола пользователя становится доступным только для чтения: изменения действуют до перезагрузки, затем рабочий стол возвращается к сохранённому виду. В отличие от «Заблокировать рабочий стол» не мешает удалить учётную запись.\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом.",
+                        "iid": "6bf20b21e0444f7d8cb9206a38ba61c8",
+                        "name": "Запретить сохранение изменений рабочего стола",
+                        "params": [],
+                        "timeout": 30
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "file=\"%active_home%/.config/plasma-org.kde.plasma.desktop-appletsrc\"\nif [ ! -f \"$file\" ] || [ -L \"$file\" ]; then\n    echo \"Ошибка: нет файла настроек рабочего стола $file\"\n    exit 1\nfi\ngroup=$(id -gn '%active_user%') || exit 1\nchown \"%active_user%:$group\" \"$file\" || exit 1\nchmod 0600 \"$file\" || exit 1\necho \"Изменения рабочего стола у %active_user% снова сохраняются\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Возвращает пользователю права на файл настроек рабочего стола: изменения снова сохраняются.\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом.",
+                        "iid": "01b8ff0ec25d4ad2bfa7487fe9c3430a",
+                        "name": "Разрешить сохранение изменений рабочего стола",
+                        "params": [],
+                        "timeout": 30
+                    }
+                ]
+            },
+            {
+                "Ограничения": [
+                    {
+                        "commands": [
+                            {
+                                "text": "rules=/etc/polkit-1/rules.d/nowifi.rules\ncat > \"$rules\" <<'DNO_POLKIT_RULE'\npolkit.addRule(function(action, subject) {\n    if ((action.id == \"org.freedesktop.NetworkManager.settings.modify.wireless\" ||\n        action.id == \"org.freedesktop.NetworkManager.enable-disable-wifi\" ||\n        action.id == \"org.freedesktop.NetworkManager.network-control\" ||\n        action.id == \"org.freedesktop.NetworkManager.settings.modify.system\" ||\n        action.id == \"org.freedesktop.NetworkManager.settings.modify.own\") &&\n        (!subject.isInGroup(\"wheel\")) && (!subject.isInGroup(\"mos-teacher\"))) {\n        return polkit.Result.NO;\n    }\n});\nDNO_POLKIT_RULE\nchmod 644 \"$rules\" || exit 1\nsystemctl restart polkit || exit 1\necho \"Изменения Wi-Fi запрещены\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Запрещает всем, кроме групп wheel и mos-teacher, менять и включать Wi-Fi, подключаться к сетям и отключаться от них (правило polkit nowifi.rules)",
+                        "iid": "5d427379bf6c4e23978c865d5ff57079",
+                        "name": "Wi-Fi: запретить изменения",
+                        "params": [],
+                        "timeout": 30
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "rules=/etc/polkit-1/rules.d/nowifi.rules\nrm -f \"$rules\" || exit 1\nsystemctl restart polkit || exit 1\necho \"Изменения Wi-Fi разрешены\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Снимает запрет на изменение Wi-Fi (удаляет nowifi.rules)",
+                        "iid": "bffab2f7fb654723a6480ca1262f71fb",
+                        "name": "Wi-Fi: разрешить изменения",
+                        "params": [],
+                        "timeout": 30
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "rules=/etc/polkit-1/rules.d/restrict_network_change.rules\ncat > \"$rules\" <<'DNO_POLKIT_RULE'\npolkit.addRule(function(action, subject) {\n    if ((!subject.isInGroup(\"wheel\")) &&\n        ((action.id == \"org.freedesktop.NetworkManager.network-control\") ||\n        (action.id == \"org.freedesktop.NetworkManager.enable-disable-network\") ||\n        (action.id == \"org.freedesktop.NetworkManager.settings.modify.system\") ||\n        (action.id == \"org.freedesktop.NetworkManager.enable-disable-wifi\"))) {\n        return polkit.Result.NO;\n    }\n});\nDNO_POLKIT_RULE\nchmod 644 \"$rules\" || exit 1\nsystemctl restart polkit || exit 1\necho \"Изменения сети запрещены\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Запрещает всем, кроме группы wheel, менять сетевые настройки, включать и выключать сеть и Wi-Fi (правило polkit restrict_network_change.rules)",
+                        "iid": "e33b27911bb041f095f09c511c415ca0",
+                        "name": "Сеть: запретить изменения",
+                        "params": [],
+                        "timeout": 30
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "rules=/etc/polkit-1/rules.d/restrict_network_change.rules\nrm -f \"$rules\" || exit 1\nsystemctl restart polkit || exit 1\necho \"Изменения сети разрешены\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Снимает запрет на изменение сети (удаляет restrict_network_change.rules)",
+                        "iid": "6a5e02f5dd084f32822c4e96ff359c57",
+                        "name": "Сеть: разрешить изменения",
+                        "params": [],
+                        "timeout": 30
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "dnf install -y mos-appstore-wheel-only",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Устанавливает пакет mos-appstore-wheel-only: программы из магазина МОС смогут устанавливать только пользователи группы wheel",
+                        "iid": "41bfb901f2f9433e8bb2ab911d01e28b",
+                        "name": "Магазин приложений: устанавливает только администратор",
+                        "params": [],
+                        "timeout": 300
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "dnf remove -y mos-appstore-wheel-only",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Удаляет пакет mos-appstore-wheel-only: устанавливать программы из магазина МОС снова смогут все пользователи",
+                        "iid": "254098591bbc4312a8ab3945b5e89d62",
+                        "name": "Магазин приложений: устанавливают все пользователи",
+                        "params": [],
+                        "timeout": 300
+                    }
+                ]
+            },
+            {
+                "Настройки программ": [
+                    {
+                        "commands": [
+                            {
+                                "text": "if ! command -v configcleaner >/dev/null 2>&1; then\n    dnf install -y configcleaner || exit 1\nfi",
+                                "type": "ssh"
+                            },
+                            {
+                                "text": "header=\"Идентификатор - программа\"\necho \"$header\"\nconfigcleaner --console --list | tr ';' '\\n' | sed -n 's/^\\([^:]*\\):\\(.*\\)$/\\1 - \\2/p'",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Показывает программы, настройки которых умеет сбрасывать configcleaner (утилита МОС): идентификатор и название. Для сброса нужны идентификаторы",
+                        "iid": "94bf75f7f08e4b078bd5568b6fc7f0d4",
+                        "name": "Настройки программ: список для очистки",
+                        "params": [],
+                        "timeout": 120
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "if ! command -v configcleaner >/dev/null 2>&1; then\n    dnf install -y configcleaner || exit 1\nfi",
+                                "type": "ssh"
+                            },
+                            {
+                                "text": "programs=$(printf '%s' '%param1:base64%' | base64 -d)\nif [ -z \"$(printf '%s' \"$programs\" | tr -d '[:space:]')\" ]; then\n    echo \"Ошибка: не указаны программы\"\n    exit 1\nfi\nconfigcleaner --user '%active_user%' --console configclean $programs || exit 1\necho \"Настройки сброшены у %active_user%: $programs\"\n",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Сбрасывает настройки указанных программ у пользователя, вошедшего в систему (configcleaner). Программы указываются идентификаторами через пробел, например «chromium libreoffice»; список - в задаче «Настройки программ: список для очистки»\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом.",
+                        "iid": "9dbcf1e58da848279c7e776954c10291",
+                        "name": "Настройки программ: сбросить у вошедшего пользователя",
+                        "params": [
+                            "Идентификаторы программ через пробел (например chromium libreoffice)"
+                        ],
+                        "timeout": 120
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "if ! command -v configcleaner >/dev/null 2>&1; then\n    dnf install -y configcleaner || exit 1\nfi",
+                                "type": "ssh"
+                            },
+                            {
+                                "text": "programs=$(printf '%s' '%param1:base64%' | base64 -d)\nif [ -z \"$(printf '%s' \"$programs\" | tr -d '[:space:]')\" ]; then\n    echo \"Ошибка: не указаны программы\"\n    exit 1\nfi\nconfigcleaner --user -all --console configclean $programs || exit 1\necho \"Настройки сброшены у всех пользователей: $programs\"\n",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Сбрасывает настройки указанных программ у всех пользователей компьютера (configcleaner). Программы указываются идентификаторами через пробел, например «chromium libreoffice»; список - в задаче «Настройки программ: список для очистки»",
+                        "iid": "4e028d41e9f94500a4fafb896205283c",
+                        "name": "Настройки программ: сбросить у всех пользователей",
+                        "params": [
+                            "Идентификаторы программ через пробел (например chromium libreoffice)"
+                        ],
+                        "timeout": 300
+                    }
+                ]
+            },
+            {
+                "Профиль по умолчанию (/etc/skel)": [
+                    {
+                        "commands": [
+                            {
+                                "text": "archive=/var/tmp/dno-skel.tar.gz\numask 077\ntar -czf \"$archive\" -C /etc/skel . || exit 1\nchown '%login%' \"$archive\"\necho \"Архив создан: $archive\"\n",
+                                "type": "ssh"
+                            },
+                            {
+                                "text": "%login%@%hostname%:/var/tmp/dno-skel.tar.gz::~/dno-tool-backups/%host%_skel_%date%.tar.gz",
+                                "type": "sftp"
+                            },
+                            {
+                                "text": "rm -f /var/tmp/dno-skel.tar.gz",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Архивирует /etc/skel (настройки, которые получают новые пользователи) и скачивает архив на машину оператора: ~/dno-tool-backups/<хост>_skel_<дата>.tar.gz. Удобно настроить один компьютер-образец и разослать его профиль",
+                        "iid": "ef531679238b4d03ae405d7916f940bd",
+                        "name": "Сохранить /etc/skel с хоста",
+                        "params": [],
+                        "timeout": 300
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "%param1%::%login%@%hostname%:/var/tmp/dno-skel-new.tar.gz",
+                                "type": "sftp"
+                            },
+                            {
+                                "text": "archive=/var/tmp/dno-skel-new.tar.gz\nwork=$(mktemp -d /etc/.dno-skel.XXXXXX) || exit 1\ncleanup() {\n    rm -f \"$archive\"\n    rm -rf -- \"$work\"\n    return 0\n}\ntrap cleanup EXIT\nmkdir \"$work/new\" || exit 1\nif ! tar -xzf \"$archive\" -C \"$work/new\" --no-same-owner; then\n    echo \"Ошибка: архив не распакован, /etc/skel не изменён\"\n    exit 1\nfi\nchown -R root:root \"$work/new\"\nchmod 755 \"$work/new\"\nif [ -e /etc/skel ]; then\n    mv /etc/skel \"$work/old\" || exit 1\nfi\nif ! mv \"$work/new\" /etc/skel; then\n    if [ -e \"$work/old\" ]; then mv \"$work/old\" /etc/skel; fi\n    echo \"Ошибка: не удалось заменить /etc/skel, прежний возвращён\"\n    exit 1\nfi\nif command -v restorecon >/dev/null 2>&1; then restorecon -R /etc/skel; fi\necho \"/etc/skel заменён: файлов $(find /etc/skel -type f | wc -l)\"\n",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Заменяет /etc/skel содержимым архива из задачи «Сохранить /etc/skel с хоста». Архив сначала распаковывается отдельно, прежний /etc/skel заменяется только после успешной распаковки. Действует на пользователей, созданных после замены",
+                        "iid": "b1582d3df3d341f3849548ce40c2512b",
+                        "name": "Установить /etc/skel из архива",
+                        "params": [
+                            "file:Архив /etc/skel (.tar.gz)"
+                        ],
+                        "timeout": 300
+                    }
+                ]
+            },
+            {
+                "Имя и идентификатор": [
+                    {
+                        "commands": [
+                            {
+                                "text": "old=$(cat /etc/machine-id 2>/dev/null)\nnew=$(tr -d '-' < /proc/sys/kernel/random/uuid)\nif [ \"${#new}\" -ne 32 ] || [ \"$new\" = \"$old\" ]; then\n    echo \"Ошибка: не удалось получить новый идентификатор\"\n    exit 1\nfi\nchmod 644 /etc/machine-id 2>/dev/null\nprintf '%s\\n' \"$new\" > /etc/machine-id || exit 1\nchmod 444 /etc/machine-id\nif [ -f /var/lib/dbus/machine-id ] && [ ! -L /var/lib/dbus/machine-id ]; then\n    cp /etc/machine-id /var/lib/dbus/machine-id\nfi\necho \"machine-id: $old -> $new\"\necho \"Перезагрузите компьютер, чтобы все службы получили новый идентификатор\"\n",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Создаёт новый уникальный machine-id. Нужно после клонирования образа: одинаковый идентификатор мешает DHCP и Veyon. Полностью применяется после перезагрузки; адрес, выданный по DHCP, может измениться",
+                        "iid": "ead665c6263f4d0cb505be4b83b50305",
+                        "name": "Сменить machine-id",
+                        "params": [],
+                        "timeout": 30
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "name=$(cat <<'DNO_HOST_NAME'\n%name%\nDNO_HOST_NAME\n)\ncase \"$name\" in\n    ''|-*|*-|*[!A-Za-z0-9-]*)\n        echo \"Ошибка: «$name» не подходит для имени компьютера: нужны латинские буквы, цифры и дефис\"\n        exit 1 ;;\nesac\nif [ \"${#name}\" -gt 63 ]; then\n    echo \"Ошибка: имя длиннее 63 символов\"\n    exit 1\nfi\nold=$(hostname)\nhostnamectl set-hostname \"$name\" || exit 1\necho \"Имя компьютера: $old -> $(hostname)\"\n",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Задаёт имя компьютера (hostname) по имени хоста в списке DNO Tool. Допустимы латинские буквы, цифры и дефис, до 63 символов; иначе задача остановится с ошибкой",
+                        "iid": "0c0717441c0e4e0d8352ed4ed5f625c0",
+                        "name": "Имя хоста как в списке",
+                        "params": [],
+                        "timeout": 30
+                    }
+                ]
+            },
+            {
+                "Сеть": [
+                    {
+                        "commands": [
+                            {
+                                "text": "found=\"\"\nfor dev in /sys/class/net/*; do\n    iface=${dev##*/}\n    [ -e \"$dev/device\" ] || continue\n    [ -e \"$dev/wireless\" ] || [ -e \"$dev/phy80211\" ] && continue\n    found=1\n    state=$(cat \"$dev/operstate\" 2>/dev/null)\n    carrier=$(cat \"$dev/carrier\" 2>/dev/null)\n    speed=$(cat \"$dev/speed\" 2>/dev/null)\n    duplex=$(cat \"$dev/duplex\" 2>/dev/null)\n    if [ \"$carrier\" != 1 ] && [ \"$state\" != up ]; then\n        echo \"$iface: нет подключения ($state)\"\n    elif [ \"${speed:-0}\" -gt 0 ] 2>/dev/null; then\n        echo \"$iface: $speed Мбит/с, дуплекс ${duplex:-неизвестен}\"\n    else\n        echo \"$iface: подключено, драйвер не сообщает скорость (так бывает у виртуальных и USB-сетевых карт)\"\n    fi\ndone\n[ -n \"$found\" ] || echo \"Проводных сетевых карт нет\"\n",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Показывает скорость и дуплекс проводных сетевых карт. Если кабель подключён, но драйвер не сообщает скорость (виртуальные и USB-сетевые карты), так и пишет",
+                        "iid": "902d96477c264287bfd0ad8902097d08",
+                        "name": "Скорость проводного подключения",
+                        "params": [],
+                        "timeout": 30
+                    }
+                ]
+            }
+        ]
+    },
+    {
         "Специальные задачи": [
             {
                 "МЦКО": [
@@ -4354,7 +4832,7 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Запуск нагрузочного тестирования в окружении пользователя через Chromimum",
+                        "description": "Запуск нагрузочного тестирования в окружении пользователя через Chromium",
                         "iid": "5fc7fca4bac5465ab7b2ba58f5a15fe4",
                         "name": "Нагрузочное тестирование МЦКО",
                         "params": [
@@ -4372,9 +4850,9 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Автоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "description": "Удаляет тайм-аут гашения экрана при питании от сети ([AC][DPMSControl] idleTime) у пользователя, вошедшего в систему (Plasma 5). Сон компьютера не меняется: для него есть задачи раздела «Энергопитание»\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом.",
                         "iid": "dc58a057109e4b16aa910e92f02ac981",
-                        "name": "Запретить сон",
+                        "name": "Удалить тайм-аут гашения экрана (Plasma 5)",
                         "params": [],
                         "timeout": 30
                     }
@@ -4404,7 +4882,7 @@
                     {
                         "commands": [
                             {
-                                "text": "set -e\nexport LC_ALL=C\n\n\n# ==================== НАСТРОЙКИ (редактируйте здесь) ====================\n# ЧС - сайты, которые ДОЛЖНЫ быть заблокированы\nOLYMP_BLOCKLIST=\"ya.ru vk.com google.com deepseek.com\"\n# БС - сайты тестирующей системы, которые ДОЛЖНЫ открываться\nOLYMP_HOSTS=\"online.olimpiada.ru cheops.olimpiada.ru olympiads.online school.mos.ru login.mos.ru mc.yandex.ru fonts.googleapis.com fonts.gstatic.com\"\n# Белые IP-пулы (Яндекс: поиск, капча, метрика)\nOLYMP_WL4=\"87.250.250.200 77.88.21.14 87.250.250.14 87.250.251.14 93.158.134.14 213.180.193.14 213.180.204.14 37.9.64.225 87.250.251.158 95.163.252.68\"\nOLYMP_WL6=\"2a02:6b8::360 2a02:6b8::14 2a02:6b8:23::225 2a02:6b8::3:158\"\n# Подсеть авторизации МЭШ (school.mos.ru, login.mos.ru)\nOLYMP_MESH_SUBNET=\"94.79.51.0/24\"\n# Отключение IPv6 (yes - запретить обход ЧС по v6 и таймауты на AAAA)\nOLYMP_DISABLE_IPV6=\"yes\"\n# ========================================================================\n\necho \"== Олимпиада: настройка блокировки (ufw) ==\"\nif ! command -v ufw >/dev/null 2>&1; then\n    if command -v dnf >/dev/null 2>&1; then\n        dnf install -y ufw\n    elif command -v apt-get >/dev/null 2>&1; then\n        apt-get update -qq\n        apt-get install -y ufw\n    fi\nfi\ncommand -v ufw >/dev/null 2>&1 || { echo \"ERROR: ufw не установлен\" >&2; exit 1; }\nif [ -d /run/systemd/system ] && systemctl is-active --quiet firewalld; then\n    echo \"ERROR: сначала отключите firewalld\" >&2\n    exit 1\nfi\nufw disable\nufw --force reset >/dev/null\n# Удаляем служебные копии reset и правила, добавленные шаблонами пакета.\nrm -f /etc/ufw/*.rules.[0-9]* /var/lib/ufw/*.rules.[0-9]*\nRULES=$(ufw show added)\nwhile printf '%s\\n' \"$RULES\" | grep -q '^ufw '; do\n    ufw --force delete 1 >/dev/null\n    RULES=$(ufw show added)\ndone\nif [ \"$OLYMP_DISABLE_IPV6\" = yes ]; then\n    printf '# Отключение IPv6 (олимпиада)\\nnet.ipv6.conf.all.disable_ipv6 = 1\\nnet.ipv6.conf.default.disable_ipv6 = 1\\n' > /etc/sysctl.d/99-olymp-ipv6.conf\n    sysctl -w net.ipv6.conf.all.disable_ipv6=1 >/dev/null\n    sysctl -w net.ipv6.conf.default.disable_ipv6=1 >/dev/null\nfi\n\nLAN=\"10.0.0.0/8 172.0.0.0/8 192.168.0.0/16\"\nfor net in $LAN; do\nufw allow in from $net to any port 22 proto tcp comment 'olymp ssh' >/dev/null\nufw allow out from any to $net comment 'olymp lan' >/dev/null\nufw allow in from $net comment 'olymp lan' >/dev/null\nufw allow in from $net to any port 11100 proto tcp comment 'olymp veyon' >/dev/null\nufw allow in from $net to any port 11300 proto tcp comment 'olymp veyon' >/dev/null\nufw allow in from $net to any port 11400 proto tcp comment 'olymp veyon' >/dev/null\nufw allow in from $net to any port 5900:5910 proto tcp comment 'olymp vnc' >/dev/null\ndone\nufw allow in on lo comment 'olymp loopback' >/dev/null\nufw allow out on lo comment 'olymp loopback' >/dev/null\nufw allow 53 comment 'olymp dns' >/dev/null\nufw allow out 53 comment 'olymp dns' >/dev/null\nufw allow out 123/udp comment 'olymp ntp' >/dev/null\nufw allow 123/udp comment 'olymp ntp' >/dev/null\nufw allow 67,68/udp comment 'olymp dhcp' >/dev/null\nufw allow out 67,68/udp comment 'olymp dhcp' >/dev/null\nufw allow 546,547/udp comment 'olymp dhcpv6' >/dev/null\nufw allow out 546,547/udp comment 'olymp dhcpv6' >/dev/null\nufw allow 5353/udp comment 'olymp mdns' >/dev/null\nufw allow out 5353/udp comment 'olymp mdns' >/dev/null\necho \"--- Явный запрет сайтов из ЧС (IPv4 и IPv6) ---\"\nfor s in $OLYMP_BLOCKLIST; do\nBIPS=$( (getent ahostsv4 \"$s\" 2>/dev/null; getent ahostsv6 \"$s\" 2>/dev/null) | awk '{print $1}' | sort -u)\nfor ip in $BIPS; do\nufw deny out to $ip comment 'olymp blocklist' >/dev/null\necho \"Запрещен $s: $ip\"\ndone\nif [ -z \"$BIPS\" ]; then echo \"WARNING: $s не резолвится (проверьте DNS)\"; fi\ndone\necho \"--- Белые IP-пулы ---\"\nfor ip in $OLYMP_WL4; do\nufw allow out to $ip comment 'olymp whitelist' >/dev/null\ndone\nfor ip in $OLYMP_WL6; do\nufw allow out to $ip comment 'olymp whitelist' >/dev/null\ndone\necho \"Резолв зависимых хостов тестирующей системы (несколько проходов, обе семьи адресов)...\"\nfor h in $OLYMP_HOSTS; do\nHIPS=\"\"\nfor round in 1 2 3 4 5; do\nRIPS=$( (getent ahostsv4 \"$h\" 2>/dev/null; getent ahostsv6 \"$h\" 2>/dev/null) | awk '{print $1}')\nHIPS=\"$HIPS $RIPS\"\nsleep 1\ndone\nHIPS=$(echo \"$HIPS\" | tr ' ' '\n' | sort -u)\nfor ip in $HIPS; do\nufw allow out to $ip comment 'olymp test-system' >/dev/null\necho \"Разрешен $h: $ip\"\ndone\nif [ -z \"$HIPS\" ]; then echo \"WARNING: $h не резолвится (проверьте DNS)\"; fi\ndone\nufw allow out to $OLYMP_MESH_SUBNET comment 'olymp mes-auth' >/dev/null\necho \"Разрешена подсеть МЭШ $OLYMP_MESH_SUBNET (авторизация school.mos.ru/login.mos.ru)\"\nufw default deny incoming >/dev/null\nufw default deny outgoing >/dev/null\nufw --force enable\nif [ -d /run/systemd/system ]; then\n    systemctl enable --now ufw.service\n    systemctl is-active --quiet ufw.service\n    systemctl is-enabled --quiet ufw.service\nfi\niptables -S INPUT | grep -q '^-P INPUT DROP$'\niptables -S OUTPUT | grep -q '^-P OUTPUT DROP$'\necho \"== Олимпиадная блокировка включена ==\"\nufw status verbose\n",
+                                "text": "set -e\nexport LC_ALL=C\n\n\n# ==================== НАСТРОЙКИ (редактируйте здесь) ====================\n# ЧС - сайты, которые ДОЛЖНЫ быть заблокированы\nOLYMP_BLOCKLIST=\"ya.ru vk.com google.com deepseek.com\"\n# БС - сайты тестирующей системы, которые ДОЛЖНЫ открываться\nOLYMP_HOSTS=\"online.olimpiada.ru cheops.olimpiada.ru olympiads.online school.mos.ru login.mos.ru mc.yandex.ru fonts.googleapis.com fonts.gstatic.com\"\n# Белые IP-пулы (Яндекс: поиск, капча, метрика)\nOLYMP_WL4=\"87.250.250.200 77.88.21.14 87.250.250.14 87.250.251.14 93.158.134.14 213.180.193.14 213.180.204.14 37.9.64.225 87.250.251.158 95.163.252.68\"\nOLYMP_WL6=\"2a02:6b8::360 2a02:6b8::14 2a02:6b8:23::225 2a02:6b8::3:158\"\n# Подсеть авторизации МЭШ (school.mos.ru, login.mos.ru)\nOLYMP_MESH_SUBNET=\"94.79.51.0/24\"\n# Отключение IPv6 (yes - запретить обход ЧС по v6 и таймауты на AAAA)\nOLYMP_DISABLE_IPV6=\"yes\"\n# ========================================================================\n\necho \"== Олимпиада: настройка блокировки (ufw) ==\"\nif ! command -v ufw >/dev/null 2>&1; then\n    if command -v dnf >/dev/null 2>&1; then\n        dnf install -y ufw\n    elif command -v apt-get >/dev/null 2>&1; then\n        apt-get update -qq\n        apt-get install -y ufw\n    fi\nfi\ncommand -v ufw >/dev/null 2>&1 || { echo \"ERROR: ufw не установлен\" >&2; exit 1; }\nif [ -d /run/systemd/system ] && systemctl is-active --quiet firewalld; then\n    echo \"ERROR: сначала отключите firewalld\" >&2\n    exit 1\nfi\nufw disable\nufw --force reset >/dev/null\n# Удаляем служебные копии reset и правила, добавленные шаблонами пакета.\nrm -f /etc/ufw/*.rules.[0-9]* /var/lib/ufw/*.rules.[0-9]*\nRULES=$(ufw show added)\nwhile printf '%s\\n' \"$RULES\" | grep -q '^ufw '; do\n    ufw --force delete 1 >/dev/null\n    RULES=$(ufw show added)\ndone\nif [ \"$OLYMP_DISABLE_IPV6\" = yes ]; then\n    printf '# Отключение IPv6 (олимпиада)\\nnet.ipv6.conf.all.disable_ipv6 = 1\\nnet.ipv6.conf.default.disable_ipv6 = 1\\n' > /etc/sysctl.d/99-olymp-ipv6.conf\n    sysctl -w net.ipv6.conf.all.disable_ipv6=1 >/dev/null\n    sysctl -w net.ipv6.conf.default.disable_ipv6=1 >/dev/null\nfi\n\nLAN=\"10.0.0.0/8 172.16.0.0/12 192.168.0.0/16\"\nfor net in $LAN; do\nufw allow in from $net to any port 22 proto tcp comment 'olymp ssh' >/dev/null\nufw allow out from any to $net comment 'olymp lan' >/dev/null\nufw allow in from $net comment 'olymp lan' >/dev/null\nufw allow in from $net to any port 11100 proto tcp comment 'olymp veyon' >/dev/null\nufw allow in from $net to any port 11300 proto tcp comment 'olymp veyon' >/dev/null\nufw allow in from $net to any port 11400 proto tcp comment 'olymp veyon' >/dev/null\nufw allow in from $net to any port 5900:5910 proto tcp comment 'olymp vnc' >/dev/null\ndone\nufw allow in on lo comment 'olymp loopback' >/dev/null\nufw allow out on lo comment 'olymp loopback' >/dev/null\nufw allow 53 comment 'olymp dns' >/dev/null\nufw allow out 53 comment 'olymp dns' >/dev/null\nufw allow out 123/udp comment 'olymp ntp' >/dev/null\nufw allow 123/udp comment 'olymp ntp' >/dev/null\nufw allow 67,68/udp comment 'olymp dhcp' >/dev/null\nufw allow out 67,68/udp comment 'olymp dhcp' >/dev/null\nufw allow 546,547/udp comment 'olymp dhcpv6' >/dev/null\nufw allow out 546,547/udp comment 'olymp dhcpv6' >/dev/null\nufw allow 5353/udp comment 'olymp mdns' >/dev/null\nufw allow out 5353/udp comment 'olymp mdns' >/dev/null\necho \"--- Явный запрет сайтов из ЧС (IPv4 и IPv6) ---\"\nfor s in $OLYMP_BLOCKLIST; do\nBIPS=$( (getent ahostsv4 \"$s\" 2>/dev/null; getent ahostsv6 \"$s\" 2>/dev/null) | awk '{print $1}' | sort -u)\nfor ip in $BIPS; do\nufw deny out to $ip comment 'olymp blocklist' >/dev/null\necho \"Запрещен $s: $ip\"\ndone\nif [ -z \"$BIPS\" ]; then echo \"WARNING: $s не резолвится (проверьте DNS)\"; fi\ndone\necho \"--- Белые IP-пулы ---\"\nfor ip in $OLYMP_WL4; do\nufw allow out to $ip comment 'olymp whitelist' >/dev/null\ndone\nfor ip in $OLYMP_WL6; do\nufw allow out to $ip comment 'olymp whitelist' >/dev/null\ndone\necho \"Резолв зависимых хостов тестирующей системы (несколько проходов, обе семьи адресов)...\"\nfor h in $OLYMP_HOSTS; do\nHIPS=\"\"\nfor round in 1 2 3 4 5; do\nRIPS=$( (getent ahostsv4 \"$h\" 2>/dev/null; getent ahostsv6 \"$h\" 2>/dev/null) | awk '{print $1}')\nHIPS=\"$HIPS $RIPS\"\nsleep 1\ndone\nHIPS=$(echo \"$HIPS\" | tr ' ' '\n' | sort -u)\nfor ip in $HIPS; do\nufw allow out to $ip comment 'olymp test-system' >/dev/null\necho \"Разрешен $h: $ip\"\ndone\nif [ -z \"$HIPS\" ]; then echo \"WARNING: $h не резолвится (проверьте DNS)\"; fi\ndone\nufw allow out to $OLYMP_MESH_SUBNET comment 'olymp mes-auth' >/dev/null\necho \"Разрешена подсеть МЭШ $OLYMP_MESH_SUBNET (авторизация school.mos.ru/login.mos.ru)\"\nufw default deny incoming >/dev/null\nufw default deny outgoing >/dev/null\nufw --force enable\nif [ -d /run/systemd/system ]; then\n    systemctl enable --now ufw.service\n    systemctl is-active --quiet ufw.service\n    systemctl is-enabled --quiet ufw.service\nfi\niptables -S INPUT | grep -q '^-P INPUT DROP$'\niptables -S OUTPUT | grep -q '^-P OUTPUT DROP$'\necho \"== Олимпиадная блокировка включена ==\"\nufw status verbose\n",
                                 "type": "ssh"
                             }
                         ],
@@ -4428,11 +4906,11 @@
                     {
                         "commands": [
                             {
-                                "text": "# ==================== НАСТРОЙКИ (редактируйте здесь) ====================\n# ЧС - сайты, которые ДОЛЖНЫ быть заблокированы\nOLYMP_BLOCKLIST=\"ya.ru vk.com google.com\"\n# БС - сайты тестирующей системы, которые ДОЛЖНЫ открываться\nOLYMP_HOSTS=\"online.olimpiada.ru cheops.olimpiada.ru olympiads.online school.mos.ru login.mos.ru mc.yandex.ru fonts.googleapis.com fonts.gstatic.com\"\n# ========================================================================\n\necho \"== Олимпиада: диагностика блокировки ==\"\nif ! command -v ufw >/dev/null 2>&1; then echo \"RESULT: ufw не установлен, блокировка НЕ АКТИВНА\"; exit 0; fi\necho \"ufw: $(ufw status 2>/dev/null | head -n1)\"\nCNT=$(ufw status numbered 2>/dev/null | grep -c olymp || true)\necho \"Правил olymp: $CNT\"\nV6OFF=$(sysctl -n net.ipv6.conf.all.disable_ipv6 2>/dev/null)\nif ip -6 route show default 2>/dev/null | grep -q .; then V6ROUTE=\"есть\"; else V6ROUTE=\"нет\"; fi\nif [ \"$V6OFF\" = \"1\" ]; then\nV6MODE=\"INFO ipv6: отключен (disable_ipv6=1), v6-маршрут: нет\"\nelse\nV6MODE=\"INFO ipv6: включен (disable_ipv6=${V6OFF:-?}), v6-маршрут: $V6ROUTE\"\nfi\necho \"$V6MODE\"\necho \"--- DNS ---\"\nif getent hosts online.olimpiada.ru >/dev/null 2>&1; then echo \"PASS dns: online.olimpiada.ru резолвится\"; else echo \"FAIL dns: online.olimpiada.ru не резолвится\"; fi\necho \"--- Тестирующая система (должна открываться) ---\"\nCODE=$(curl -sS -4 -o /dev/null -w \"%{http_code}\" --max-time 8 https://online.olimpiada.ru 2>/dev/null)\nif echo \"$CODE\" | grep -qE \"^[1-5][0-9]{2}$\"; then echo \"PASS site: online.olimpiada.ru отвечает, HTTP $CODE\"; else echo \"FAIL site: online.olimpiada.ru недоступна ($CODE)\"; fi\necho \"--- Зависимые хосты (должны открываться) ---\"\nDEP_FAIL=0\nfor h in $OLYMP_HOSTS; do\nif getent ahostsv4 \"$h\" >/dev/null 2>&1; then\nCODE=$(curl -sS -4 -o /dev/null -w \"%{http_code}\" --max-time 8 \"https://$h\" 2>/dev/null)\nif echo \"$CODE\" | grep -qE \"^[1-5][0-9]{2}$\"; then echo \"PASS dep: $h отвечает, HTTP $CODE\"; else echo \"FAIL dep: $h недоступен ($CODE)\"; DEP_FAIL=1; fi\nelse\necho \"FAIL dep: $h не резолвится\"\nDEP_FAIL=1\nfi\ndone\nif [ \"$DEP_FAIL\" -ne 0 ]; then echo \"HINT: IP пулов могли смениться - перезапустите команду Настроить блокировку\"; fi\necho \"--- Заблокированные сайты (должны НЕ открываться) ---\"\nfor s in $OLYMP_BLOCKLIST; do\nFAIL4=\"\"\nFAIL6=\"\"\nif curl -sS -4 -o /dev/null --max-time 5 \"https://$s\" >/dev/null 2>&1; then FAIL4=1; fi\nif [ \"$V6OFF\" != \"1\" ] && [ \"$V6ROUTE\" = \"есть\" ]; then\nif curl -sS -6 -o /dev/null --max-time 5 \"https://$s\" >/dev/null 2>&1; then FAIL6=1; fi\nif [ -n \"$FAIL4\" ] && [ -n \"$FAIL6\" ]; then echo \"FAIL block: $s ОТКРЫВАЕТСЯ (IPv4 и IPv6)\"; DEP_FAILB=1\nelif [ -n \"$FAIL4\" ]; then echo \"FAIL block: $s ОТКРЫВАЕТСЯ (IPv4)\"; DEP_FAILB=1\nelif [ -n \"$FAIL6\" ]; then echo \"FAIL block: $s ОТКРЫВАЕТСЯ (IPv6)\"; DEP_FAILB=1\nelse echo \"PASS block: $s заблокирован (v4 и v6)\"; fi\nelse\nif [ -n \"$FAIL4\" ]; then echo \"FAIL block: $s ОТКРЫВАЕТСЯ (IPv4)\"; DEP_FAILB=1; else echo \"PASS block: $s заблокирован (IPv6 отключен)\"; fi\nfi\ndone\necho \"--- LAN ---\"\nGW=$(ip route show default 2>/dev/null | awk '{print $3}' | head -n1)\nif [ -n \"$GW\" ]; then\nif ping -c 2 -W 2 \"$GW\" >/dev/null 2>&1; then echo \"PASS ping: шлюз $GW отвечает\"; else echo \"INFO ping: шлюз $GW не отвечает\"; fi\nelse\necho \"INFO ping: шлюз по умолчанию не найден\"\nfi\nif [ \"$CNT\" -gt 0 ] 2>/dev/null; then echo \"RESULT: БЛОКИРОВКА АКТИВНА\"; else echo \"RESULT: блокировка НЕ активна\"; fi",
+                                "text": "# ==================== НАСТРОЙКИ (редактируйте здесь) ====================\n# ЧС - сайты, которые ДОЛЖНЫ быть заблокированы\nOLYMP_BLOCKLIST=\"ya.ru vk.com google.com deepseek.com\"\n# БС - сайты тестирующей системы, которые ДОЛЖНЫ открываться\nOLYMP_HOSTS=\"online.olimpiada.ru cheops.olimpiada.ru olympiads.online school.mos.ru login.mos.ru mc.yandex.ru fonts.googleapis.com fonts.gstatic.com\"\n# ========================================================================\n\necho \"== Олимпиада: диагностика блокировки ==\"\nif ! command -v ufw >/dev/null 2>&1; then echo \"RESULT: ufw не установлен, блокировка НЕ АКТИВНА\"; exit 0; fi\necho \"ufw: $(ufw status 2>/dev/null | head -n1)\"\nCNT=$(ufw status numbered 2>/dev/null | grep -c olymp || true)\necho \"Правил olymp: $CNT\"\nV6OFF=$(sysctl -n net.ipv6.conf.all.disable_ipv6 2>/dev/null)\nif ip -6 route show default 2>/dev/null | grep -q .; then V6ROUTE=\"есть\"; else V6ROUTE=\"нет\"; fi\nif [ \"$V6OFF\" = \"1\" ]; then\nV6MODE=\"INFO ipv6: отключен (disable_ipv6=1), v6-маршрут: нет\"\nelse\nV6MODE=\"INFO ipv6: включен (disable_ipv6=${V6OFF:-?}), v6-маршрут: $V6ROUTE\"\nfi\necho \"$V6MODE\"\necho \"--- DNS ---\"\nif getent hosts online.olimpiada.ru >/dev/null 2>&1; then echo \"PASS dns: online.olimpiada.ru резолвится\"; else echo \"FAIL dns: online.olimpiada.ru не резолвится\"; fi\necho \"--- Тестирующая система (должна открываться) ---\"\nCODE=$(curl -sS -4 -o /dev/null -w \"%{http_code}\" --max-time 8 https://online.olimpiada.ru 2>/dev/null)\nif echo \"$CODE\" | grep -qE \"^[1-5][0-9]{2}$\"; then echo \"PASS site: online.olimpiada.ru отвечает, HTTP $CODE\"; else echo \"FAIL site: online.olimpiada.ru недоступна ($CODE)\"; fi\necho \"--- Зависимые хосты (должны открываться) ---\"\nDEP_FAIL=0\nfor h in $OLYMP_HOSTS; do\nif getent ahostsv4 \"$h\" >/dev/null 2>&1; then\nCODE=$(curl -sS -4 -o /dev/null -w \"%{http_code}\" --max-time 8 \"https://$h\" 2>/dev/null)\nif echo \"$CODE\" | grep -qE \"^[1-5][0-9]{2}$\"; then echo \"PASS dep: $h отвечает, HTTP $CODE\"; else echo \"FAIL dep: $h недоступен ($CODE)\"; DEP_FAIL=1; fi\nelse\necho \"FAIL dep: $h не резолвится\"\nDEP_FAIL=1\nfi\ndone\nif [ \"$DEP_FAIL\" -ne 0 ]; then echo \"HINT: IP пулов могли смениться - перезапустите команду Настроить блокировку\"; fi\nDEP_FAILB=\"\"\necho \"--- Заблокированные сайты (должны НЕ открываться) ---\"\nfor s in $OLYMP_BLOCKLIST; do\nFAIL4=\"\"\nFAIL6=\"\"\nif curl -sS -4 -o /dev/null --max-time 5 \"https://$s\" >/dev/null 2>&1; then FAIL4=1; fi\nif [ \"$V6OFF\" != \"1\" ] && [ \"$V6ROUTE\" = \"есть\" ]; then\nif curl -sS -6 -o /dev/null --max-time 5 \"https://$s\" >/dev/null 2>&1; then FAIL6=1; fi\nif [ -n \"$FAIL4\" ] && [ -n \"$FAIL6\" ]; then echo \"FAIL block: $s ОТКРЫВАЕТСЯ (IPv4 и IPv6)\"; DEP_FAILB=1\nelif [ -n \"$FAIL4\" ]; then echo \"FAIL block: $s ОТКРЫВАЕТСЯ (IPv4)\"; DEP_FAILB=1\nelif [ -n \"$FAIL6\" ]; then echo \"FAIL block: $s ОТКРЫВАЕТСЯ (IPv6)\"; DEP_FAILB=1\nelse echo \"PASS block: $s заблокирован (v4 и v6)\"; fi\nelse\nif [ -n \"$FAIL4\" ]; then echo \"FAIL block: $s ОТКРЫВАЕТСЯ (IPv4)\"; DEP_FAILB=1; else echo \"PASS block: $s заблокирован (IPv6 отключен)\"; fi\nfi\ndone\necho \"--- LAN ---\"\nGW=$(ip route show default 2>/dev/null | awk '{print $3}' | head -n1)\nif [ -n \"$GW\" ]; then\nif ping -c 2 -W 2 \"$GW\" >/dev/null 2>&1; then echo \"PASS ping: шлюз $GW отвечает\"; else echo \"INFO ping: шлюз $GW не отвечает\"; fi\nelse\necho \"INFO ping: шлюз по умолчанию не найден\"\nfi\nif ! [ \"$CNT\" -gt 0 ] 2>/dev/null; then echo \"RESULT: блокировка НЕ активна\"\nelif [ -n \"$DEP_FAILB\" ]; then echo \"RESULT: блокировка активна, но часть запрещённых сайтов открывается\"\nelse echo \"RESULT: БЛОКИРОВКА АКТИВНА\"; fi",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Проверяет: ufw активен, online.olimpiada.ru и зависимые хосты открываются, ya.ru/vk.com/google.com заблокированы, LAN доступен",
+                        "description": "Проверяет: ufw активен, online.olimpiada.ru и зависимые хосты открываются, ya.ru/vk.com/google.com/deepseek.com заблокированы, LAN доступен",
                         "iid": "6cbaea90ece24e88a24bfb124c894ac5",
                         "name": "Диагностика блокировки",
                         "timeout": 120
@@ -4440,11 +4918,11 @@
                     {
                         "commands": [
                             {
-                                "text": "echo \"== Олимпиада: состояние правил ==\"\nif ! command -v ufw >/dev/null 2>&1; then echo \"ufw не установлен\"; exit 0; fi\nufw status verbose\necho \"--- Правила olymp ---\"\nufw status numbered | grep olymp || echo \"(правил olymp нет)\"\necho \"--- Бэкапы ---\"\nls -d /root/olymp-backup/*/ 2>/dev/null || echo \"(бэкапов нет)\"\necho \"--- Сохраненные default-политики ---\"\ntail -n 5 /root/olymp-backup/*/defaults.txt 2>/dev/null || echo \"(нет)\" ",
+                                "text": "echo \"== Олимпиада: состояние правил ==\"\nif ! command -v ufw >/dev/null 2>&1; then echo \"ufw не установлен\"; exit 0; fi\nufw status verbose\necho \"--- Правила olymp ---\"\nufw status numbered | grep olymp || echo \"(правил olymp нет)\"",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Выводит ufw status, правила olymp и список бэкапов",
+                        "description": "Выводит состояние ufw и правила olymp",
                         "iid": "63fbacb58fc147559de6336ed080cdbe",
                         "name": "Показать правила блокировки",
                         "timeout": 15
@@ -4478,7 +4956,7 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "",
+                        "description": "Копирует выбранный файл в домашний каталог пользователя, вошедшего в систему, и открывает его в программе по умолчанию\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "2da706aa09bc43a2a8a67f699a68e4c4",
                         "name": "Отправить и открыть файл",
                         "params": [
@@ -4517,11 +4995,11 @@
                     {
                         "commands": [
                             {
-                                "text": "cat > /root/disk_resize.sh <<'DISK_RESIZE_EOF'\n#!/bin/bash\n# Расширение корня / за счёт начала раздела /home (GPT, ext4).\n# При любом сбое после точки невозврата — автоматический откат к исходному состоянию.\n# Запуск: bash disk_resize.sh <ГБ>\nset -eo pipefail\nexport LC_ALL=C\ncd /\n\nTTY_OUT=\"\"\nlog() { local line=\"[$(date +%Y-%m-%d_%H:%M:%S)] $*\"; echo \"$line\"; if [ -n \"$TTY_OUT\" ] && [ -w \"$TTY_OUT\" ]; then echo \"$line\" > \"$TTY_OUT\" 2>/dev/null || true; fi; }\ntty_show() { if [ -n \"$TTY_OUT\" ] && [ -w \"$TTY_OUT\" ]; then tee -a \"$TTY_OUT\" 2>/dev/null || cat; else cat; fi; }\nconsole_on() {\n    [ -n \"$TTY_OUT\" ] && return 0\n    plymouth quit >/dev/null 2>&1 || true\n    systemctl stop plymouth-quit.service plymouth-start.service getty@tty1.service 2>/dev/null || true\n    chvt 1 2>/dev/null || true\n    printf '\\033[2J\\033[1;1H' > /dev/tty1 2>/dev/null || true\n    if [ -w /dev/tty1 ]; then TTY_OUT=/dev/tty1; else TTY_OUT=\"\"; log \"внимание: /dev/tty1 недоступен — без вывода на экран\"; return 0; fi\n    log \"===================================================\"\n    log \"Расширение корня / за счёт /home — НЕ ВЫКЛЮЧАЙТЕ ПК\"\n    log \"Прогресс ниже, полный лог: /root/resize.log\"\n    log \"===================================================\"\n    return 0\n}\n\nSTAGE=\"checks\"\nROLLBACK_ARMED=0\nRB_CRITICAL=0\nDUMP_BAK=\"\"; BACKUP_FILE=\"\"; OLD_UUID=\"\"; FSTAB_BAK=\"\"\nDISK=\"\"; RNUM=\"\"; HNUM=\"\"; ROOT_PART=\"\"; HOME_PART=\"\"\nROOT_END=\"\"; NEW_END_MIB=\"\"; NEW_P2_SIZE_SEC=\"\"\n\nrollback_full() {\n    trap - ERR\n    set +e\n    log \"=== ОТКАТ: возврат к исходному состоянию ===\"\n    log \"!!! На экране: сбой — возвращаю систему как было, НЕ ВЫКЛЮЧАЙТЕ ПК !!!\"\n    if [ \"$STAGE\" = \"table_written\" ]; then\n        if [ -n \"$DUMP_BAK\" ] && [ -f \"$DUMP_BAK\" ]; then\n            log \"возвращаю таблицу разделов из $DUMP_BAK\"\n            sfdisk --force \"$DISK\" < \"$DUMP_BAK\" >/dev/null 2>&1\n            sync\n            partprobe \"$DISK\" >/dev/null 2>&1\n            sleep 3\n            log \"таблица возвращена\"\n        else\n            log \"внимание: бэкапа таблицы нет — пропускаю шаг\"\n        fi\n    else\n        log \"таблица не менялась — пропускаю шаг\"\n    fi\n    if mountpoint -q /home 2>/dev/null; then\n        log \"/home уже смонтирован — пропускаю\"\n    else\n        if mount \"$HOME_PART\" /home 2>/dev/null; then\n            log \"/home смонтирован обратно\"\n        else\n            log \"/home штатно не монтируется — пересоздаю из архива\"\n            mkfs.ext4 -F -q -L home \"$HOME_PART\" 2>/dev/null\n            tune2fs -U \"$OLD_UUID\" \"$HOME_PART\" 2>/dev/null\n            if mount \"$HOME_PART\" /home 2>/dev/null; then\n                tar -xzf \"$BACKUP_FILE\" -C /home 2>/dev/null\n                log \"данные /home восстановлены из архива\"\n            else\n                log \"КРИТИЧНО: /home не восстанавливается. Бэкапы: $DUMP_BAK $BACKUP_FILE; fstab: /root/fstab.bak-*\"\n                RB_CRITICAL=1\n                echo \"Для восстановления вручную: tar -xzf \\\"$BACKUP_FILE\\\" -C /home\" > /root/ВОССТАНОВИТЕ_ИЗ_АРХИВА.txt 2>/dev/null || true\n            fi\n        fi\n    fi\n    if [ -n \"$FSTAB_BAK\" ] && [ -f \"$FSTAB_BAK\" ]; then\n        cp -a \"$FSTAB_BAK\" /etc/fstab 2>/dev/null\n        log \"fstab возвращён из $FSTAB_BAK\"\n    else\n        log \"fstab не менялся — пропускаю\"\n    fi\n    systemctl start display-manager.service sddm.service gdm.service lightdm.service 2>/dev/null\n    systemctl start getty@tty1.service 2>/dev/null || true\n    log \"графика возвращена\"\n    df -h / /home 2>/dev/null | tty_show || true\n    ls /home 2>/dev/null | tty_show || true\n    if [ \"$RB_CRITICAL\" = \"0\" ] && mountpoint -q /home 2>/dev/null && [ -n \"$(ls -A /home 2>/dev/null)\" ]; then\n        log \"чищу архивы бэкапов\"\n        rm -f /root/home-backup-*.tar.gz\n        log \"архивы удалены\"\n    else\n        log \"бэкапы ОСТАВЛЕНЫ (проверьте /home вручную)\"\n    fi\n    log \"ОТКАТ ЗАВЕРШЁН: система в исходном состоянии\"\n    set -e\n}\n\ndie() { log \"ОШИБКА: $*\"; if [ \"$ROLLBACK_ARMED\" = \"1\" ]; then rollback_full; fi; exit 1; }\n\nNEW_GB=\"${1:-%param1%}\"\ncase \"$NEW_GB\" in\n    ''|*[!0-9]*) die \"введите целое число ГБ (например 50)\" ;;\nesac\n[ \"$NEW_GB\" -gt 0 ] || die \"число ГБ должно быть больше 0\"\n[ \"$EUID\" -eq 0 ] || die \"нужен запуск от root\"\n\nlog \"=== Начало: гашу графику, включаю экран ===\"\nROLLBACK_ARMED=1\ntrap 'rollback_full; exit 1' ERR\nsystemctl stop display-manager.service sddm.service gdm.service lightdm.service 2>/dev/null || true\nsleep 3\nfor u in $(loginctl list-users --no-legend 2>/dev/null | awk '{print $2}' || true); do\n    [ \"$u\" = \"root\" ] || { log \"завершаю сеанс $u\"; loginctl terminate-user \"$u\" 2>/dev/null || true; }\ndone\nsleep 2\nconsole_on\nlog \"=== [1/8] Проверки: разделы, геометрия ===\"\nROOT_PART=$(findmnt -no SOURCE /)\nHOME_PART=$(findmnt -no SOURCE /home || true)\n[ -n \"$ROOT_PART\" ] || die \"не найден раздел /\"\n[ -n \"$HOME_PART\" ] || die \"/home не отдельный раздел\"\nlog \"корень=$ROOT_PART home=$HOME_PART\"\n[ \"$(findmnt -no FSTYPE /)\" = \"ext4\" ] || die \"/ не ext4\"\n[ \"$(findmnt -no FSTYPE /home)\" = \"ext4\" ] || die \"/home не ext4\"\n\nparse_partition() {\n    local part=\"$1\"\n    if [[ \"$part\" =~ ^(.*p)([0-9]+)$ ]]; then\n        echo \"${BASH_REMATCH[1]%p} ${BASH_REMATCH[2]}\"\n    elif [[ \"$part\" =~ ^(.*[^0-9])([0-9]+)$ ]]; then\n        echo \"${BASH_REMATCH[1]} ${BASH_REMATCH[2]}\"\n    else\n        return 1\n    fi\n}\nread -r DISK RNUM <<< \"$(parse_partition \"$ROOT_PART\")\" || die \"не разобрал $ROOT_PART\"\nread -r HDISK HNUM <<< \"$(parse_partition \"$HOME_PART\")\" || die \"не разобрал $HOME_PART\"\n[ \"$DISK\" = \"$HDISK\" ] || die \"/ и /home на разных дисках ($DISK vs $HDISK)\"\n[ \"$HNUM\" -eq $((RNUM + 1)) ] || die \"/home (p$HNUM) не сразу за корнем (p$RNUM)\"\nlog \"диск=$DISK корень=p$RNUM home=p$HNUM\"\n\nROOT_END=$(parted -s \"$DISK\" unit MiB print | awk -v n=\"$RNUM\" '$1==n {print $3}' | tr -d 'MiB')\nHOME_START=$(parted -s \"$DISK\" unit MiB print | awk -v n=\"$HNUM\" '$1==n {print $2}' | tr -d 'MiB')\n[ \"$ROOT_END\" = \"$HOME_START\" ] || die \"зазор/пересечение: корень $ROOT_END, home $HOME_START\"\nNEW_END_MIB=$((ROOT_END + NEW_GB * 1024))\nDISK_END=$(parted -s \"$DISK\" unit MiB print | grep \"^Disk \" | awk '{print $3}' | tr -d 'MiB')\n[ -n \"$DISK_END\" ] || die \"не определил размер диска\"\n[ \"$NEW_END_MIB\" -lt \"$DISK_END\" ] || die \"новый конец $NEW_END_MIB выходит за диск $DISK_END\"\nHOME_SIZE_MIB=$(parted -s \"$DISK\" unit MiB print | awk -v n=\"$HNUM\" '$1==n {print $4}' | tr -d 'MiB')\nHOME_DATA_MIB=$(( $(du -sb /home | cut -f1) / 1048576 ))\nNEW_HOME_MIB=$(( HOME_SIZE_MIB - NEW_GB * 1024 ))\nFIT_RESERVE_MIB=5120\nlog \"данных в /home: ${HOME_DATA_MIB} МБ, /home сейчас ${HOME_SIZE_MIB} MiB, после: ${NEW_HOME_MIB} MiB (запас ${FIT_RESERVE_MIB} MiB)\"\n[ \"$HOME_DATA_MIB\" -le $(( NEW_HOME_MIB - FIT_RESERVE_MIB )) ] || die \"данные (${HOME_DATA_MIB} МБ) не влезут в ужатый /home (${NEW_HOME_MIB} MiB минус запас) — уменьшите ГБ или почистите /home\"\nlog \"забираем у /home ${NEW_GB} ГБ: конец корня ${ROOT_END} -> ${NEW_END_MIB} MiB (диск ${DISK_END} MiB)\"\n\nlog \"=== [2/8] Место под бэкап в /root ===\"\n[ -d /root ] || die \"нет каталога /root\"\n[ -w /root ] || die \"/root недоступен для записи\"\nHOME_USAGE_KB=$(du -sk /home | awk '{print $1}')\nROOTFS_FREE_KB=$(df -k /root | tail -1 | awk '{print $4}')\nBACKUP_MARGIN_KB=$(( 2 * 1024 * 1024 ))\nNEEDED_KB=$(( HOME_USAGE_KB + BACKUP_MARGIN_KB ))\nlog \"/home занято $((HOME_USAGE_KB / 1024)) МБ, на ФС /root свободно $((ROOTFS_FREE_KB / 1024)) МБ, нужно $((NEEDED_KB / 1024)) МБ (архив + запас 2 ГБ)\"\n[ \"$ROOTFS_FREE_KB\" -ge \"$NEEDED_KB\" ] || die \"бэкап (~$((NEEDED_KB / 1024)) МБ) не влезет в /root (свободно $((ROOTFS_FREE_KB / 1024)) МБ) — почистите / или разгрузите /home\"\n\nlog \"=== [3/8] Бэкап /home ===\"\nBACKUP_FILE=\"/root/home-backup-$(date +%Y%m%d-%H%M%S).tar.gz\"\nOLD_UUID=$(blkid -s UUID -o value \"$HOME_PART\")\nlog \"UUID /home=$OLD_UUID, архив=$BACKUP_FILE\"\nTAR_RC=0\ntar --exclude='./*/.cache' --totals -czf \"$BACKUP_FILE\" -C /home . 2>&1 | tty_show &\nTAR_PID=$!\nwhile kill -0 \"$TAR_PID\" 2>/dev/null; do\n    sleep 10\n    if [ -f \"$BACKUP_FILE\" ]; then log \"бэкап пишется: $(du -sh \"$BACKUP_FILE\" | cut -f1)\"; fi\ndone\nwait \"$TAR_PID\" || TAR_RC=$?\n[ \"$TAR_RC\" -le 1 ] || die \"tar код $TAR_RC, архив не создан\"\n[ \"$TAR_RC\" -eq 0 ] || log \"внимание: tar код 1 (файлы менялись) — решает проверка ниже\"\ntar -tzf \"$BACKUP_FILE\" > /dev/null || die \"архив $BACKUP_FILE битый\"\nlog \"архив цел: $(du -sh \"$BACKUP_FILE\" | cut -f1)\"\nFSTAB_BAK=\"/root/fstab.bak-$(date +%Y%m%d-%H%M%S)\"\ncp -a /etc/fstab \"$FSTAB_BAK\"\nif grep -q \" /home \" /etc/fstab; then\n    sed -i 's|^\\(UUID=[^ ]*[ ]\\+/home[ ]\\+ext4[ ]\\+\\)defaults|\\1defaults,nofail|' /etc/fstab\n    log \"fstab: $(grep ' /home ' /etc/fstab)\"\nelse\n    log \"внимание: /home нет в fstab\"\nfi\nSTAGE=\"backed_up\"\n\nlog \"=== [4/8] Размонтирование /home (графика погашена в начале) ===\"\nconsole_on\nlog \"дерево монтирований под /home:\"\nfindmnt -R -n -o TARGET,SOURCE,FSTYPE,OPTIONS /home 2>/dev/null || true\nfor m in $(findmnt -R -n -o TARGET /home 2>/dev/null | tail -n +2 | sort -r); do\n    log \"снимаю вложенное: $m\"\n    umount \"$m\" || true\ndone\nlog \"cwd/root внутри /home:\"\nls -l /proc/[0-9]*/cwd /proc/[0-9]*/root 2>/dev/null | grep -E \" /home\" || log \"(таких нет)\"\nUMOUNTED=0\nfor i in 1 2 3; do\n    if umount /home 2>/dev/null; then UMOUNTED=1; break; fi\n    log \"попытка $i: занят, завершаю держателей\"\n    fuser -km /home || true\n    sleep 5\ndone\n[ \"$UMOUNTED\" = \"1\" ] || die \"не размонтировался (диск НЕ тронут)\"\nlog \"/home размонтирован\"\nSTAGE=\"home_umounted\"\n\nlog \"=== [5/8] Переразметка (sfdisk) ===\"\nDUMP_BAK=\"/root/parts.dump-$(date +%Y%m%d-%H%M%S).bak\"\nsfdisk --dump \"$DISK\" > \"$DUMP_BAK\"\nlog \"бэкап таблицы: $DUMP_BAK\"\nROOT_START_SEC=$(grep -E \"^${DISK}(p)?${RNUM} :\" \"$DUMP_BAK\" | sed 's/.*start=[[:space:]]*\\([0-9]*\\).*/\\1/')\nP3TYPE=$(grep -E \"^${DISK}(p)?${HNUM} :\" \"$DUMP_BAK\" | sed -n 's/.*type=\\([^,]*\\).*/\\1/p')\n[ -n \"$ROOT_START_SEC\" ] && [ -n \"$P3TYPE\" ] || die \"не разобрал дамп таблицы\"\nP3NAME=$(grep -E \"^${DISK}(p)?${HNUM} :\" \"$DUMP_BAK\" | sed -n 's/.*name=\"\\([^\"]*\\)\".*/\\1/p')\nif [ -n \"$P3NAME\" ]; then P3NAMEOPT=\", name=\\\"${P3NAME}\\\"\"; else P3NAMEOPT=\"\"; log \"у исходного p${HNUM} нет имени — создаю без имени\"; fi\nLAST_LBA=$(grep '^last-lba:' \"$DUMP_BAK\" | awk '{print $2}' | tr -d ',')\nNEW_P2_SIZE_SEC=$(( NEW_END_MIB * 2048 - ROOT_START_SEC ))\nNEW_P3_START_SEC=$(( NEW_END_MIB * 2048 ))\nNEW_P3_SIZE_SEC=$(( LAST_LBA - NEW_P3_START_SEC + 1 ))\n[ \"$NEW_P3_SIZE_SEC\" -gt 20480 ] || die \"остаток под /home мал ($((NEW_P3_SIZE_SEC / 2048)) MiB)\"\nlog \"p${RNUM}: start=${ROOT_START_SEC} size=${NEW_P2_SIZE_SEC}; p${HNUM}: start=${NEW_P3_START_SEC} size=${NEW_P3_SIZE_SEC}\"\ngrep -v -E \"^${DISK}(p)?${HNUM} :\" \"$DUMP_BAK\" | sed -E \"s|^(${DISK}(p)?${RNUM}[[:space:]]*:[[:space:]]*start=[[:space:]]*[0-9]+,[[:space:]]*size=[[:space:]]*)[0-9]+|\\1${NEW_P2_SIZE_SEC}|\" > /tmp/parts.new\necho \"${HOME_PART} : start=${NEW_P3_START_SEC}, size=${NEW_P3_SIZE_SEC}, type=${P3TYPE}${P3NAMEOPT}\" >> /tmp/parts.new\nlog \"применяемая таблица:\"\ncat /tmp/parts.new | tty_show\nsfdisk --force \"$DISK\" < /tmp/parts.new 2>&1 | tty_show\nsync\nSTAGE=\"table_written\"\n\nlog \"=== [6/8] Перечитывание таблицы ядром ===\"\nkernel_mib() { echo $(( $(blockdev --getsize64 \"$ROOT_PART\") / 1048576 )); }\nEXPECTED_MIB=$((NEW_P2_SIZE_SEC / 2048))\npartprobe \"$DISK\" || true\nsleep 3\nif [ \"$(kernel_mib)\" -lt $((EXPECTED_MIB - 2)) ] || [ \"$(kernel_mib)\" -gt $((EXPECTED_MIB + 2)) ]; then\n    log \"первая попытка не удалась, пробую partx\"\n    partx -u \"$DISK\" || true\n    sleep 3\nfi\nKERN=$(kernel_mib)\nlog \"ядро видит размер p${RNUM}: ${KERN} MiB, ожидалось: ${EXPECTED_MIB} MiB (конец ${NEW_END_MIB} MiB)\"\nif [ \"$KERN\" -lt $((EXPECTED_MIB - 2)) ] || [ \"$KERN\" -gt $((EXPECTED_MIB + 2)) ]; then\n    die \"ядро не перечитало таблицу — откатываюсь к исходному состоянию\"\nfi\n\nlog \"=== [7/8] resize2fs корня ===\"\nresize2fs \"$ROOT_PART\" 2>&1 | tty_show\nlog \"корень расширен: $(df -h / | tail -1)\"\n\nlog \"=== [8/8] Новый /home, возврат данных и графики ===\"\nmkfs.ext4 -F -q -L home \"$HOME_PART\"\ntune2fs -U \"$OLD_UUID\" \"$HOME_PART\"\nmount /home\ntar -xzf \"$BACKUP_FILE\" -C /home 2>&1 | tty_show\nsync\nROLLBACK_ARMED=0\ntrap - ERR\nsystemctl start display-manager.service sddm.service gdm.service lightdm.service 2>/dev/null || true\nsleep 2\nlog \"итог:\"\ndf -h / /home 2>&1 | tty_show\nls /home 2>&1 | tty_show\nif [ -n \"$(ls -A /home)\" ]; then\n    FREED_BEFORE_KB=$(df -k / | tail -1 | awk '{print $4}')\n    rm -f /root/home-backup-*.tar.gz /root/fstab.bak-* /root/parts.dump-*.bak /root/disk_resize.state /tmp/parts.new\n    FREED_AFTER_KB=$(df -k / | tail -1 | awk '{print $4}')\n    log \"бэкапы удалены, освобождено ~$(((FREED_AFTER_KB - FREED_BEFORE_KB) / 1024)) МБ на /\"\nelse\n    log \"внимание: /home пуст — бэкапы ОСТАВЛЯЮ, разберитесь вручную и удалите /root/home-backup-*.tar.gz\"\nfi\nlog \"УСПЕШНО. Перезагружаю для контроля загрузки.\"\nlog \"Экран можно не трогать — ПК перезагрузится сам.\"\nchvt 1 2>/dev/null || true\nsleep 5\nsync\nreboot\nDISK_RESIZE_EOF\nchmod +x /root/disk_resize.sh\nrm -f /root/resize.log\nsetsid nohup bash /root/disk_resize.sh %param1% >>/root/resize.log 2>&1 < /dev/null &\necho \"Запущено в фоне (PID $!). Лог: /root/resize.log, прогресс — на экране ПК (TTY1)\"\necho \"Обрыв SSH безопасен. Финал: успех + автоперезагрузка, либо АВТООТКАТ к исходному.\"\nsleep 3\ntail -n 25 /root/resize.log || true\n",
+                                "text": "cat > /root/disk_resize.sh <<'DISK_RESIZE_EOF'\n#!/bin/bash\n# Расширение корня / за счёт начала раздела /home (GPT, ext4).\n# При любом сбое после точки невозврата — автоматический откат к исходному состоянию.\n# Запуск: bash disk_resize.sh <ГБ>\nset -eo pipefail\nexport LC_ALL=C\ncd /\n\nTTY_OUT=\"\"\nlog() { local line=\"[$(date +%Y-%m-%d_%H:%M:%S)] $*\"; echo \"$line\"; if [ -n \"$TTY_OUT\" ] && [ -w \"$TTY_OUT\" ]; then echo \"$line\" > \"$TTY_OUT\" 2>/dev/null || true; fi; }\ntty_show() { if [ -n \"$TTY_OUT\" ] && [ -w \"$TTY_OUT\" ]; then tee -a \"$TTY_OUT\" 2>/dev/null || cat; else cat; fi; }\nconsole_on() {\n    [ -n \"$TTY_OUT\" ] && return 0\n    plymouth quit >/dev/null 2>&1 || true\n    systemctl stop plymouth-quit.service plymouth-start.service getty@tty1.service 2>/dev/null || true\n    chvt 1 2>/dev/null || true\n    printf '\\033[2J\\033[1;1H' > /dev/tty1 2>/dev/null || true\n    if [ -w /dev/tty1 ]; then TTY_OUT=/dev/tty1; else TTY_OUT=\"\"; log \"внимание: /dev/tty1 недоступен — без вывода на экран\"; return 0; fi\n    log \"===================================================\"\n    log \"Расширение корня / за счёт /home — НЕ ВЫКЛЮЧАЙТЕ ПК\"\n    log \"Прогресс ниже, полный лог: /root/resize.log\"\n    log \"===================================================\"\n    return 0\n}\n\nSTAGE=\"checks\"\nROLLBACK_ARMED=0\nRB_CRITICAL=0\nDUMP_BAK=\"\"; BACKUP_FILE=\"\"; OLD_UUID=\"\"; FSTAB_BAK=\"\"\nDISK=\"\"; RNUM=\"\"; HNUM=\"\"; ROOT_PART=\"\"; HOME_PART=\"\"\nROOT_END=\"\"; NEW_END_MIB=\"\"; NEW_P2_SIZE_SEC=\"\"\n\nrollback_full() {\n    trap - ERR\n    set +e\n    log \"=== ОТКАТ: возврат к исходному состоянию ===\"\n    log \"!!! На экране: сбой — возвращаю систему как было, НЕ ВЫКЛЮЧАЙТЕ ПК !!!\"\n    if [ \"$STAGE\" = \"root_resizing\" ]; then\n        log \"корень уже расширялся — таблицу разделов НЕ возвращаю: сжатие раздела под расширенной ФС разрушит корень\"\n        log \"пересоздаю /home на новом разделе из архива\"\n        umount /home 2>/dev/null\n        if mkfs.ext4 -F -q -L home \"$HOME_PART\" 2>/dev/null \\\n            && tune2fs -U \"$OLD_UUID\" \"$HOME_PART\" >/dev/null 2>&1 \\\n            && mount \"$HOME_PART\" /home 2>/dev/null \\\n            && tar -xzf \"$BACKUP_FILE\" -C /home 2>/dev/null; then\n            log \"данные /home восстановлены из архива\"\n        else\n            log \"КРИТИЧНО: /home не восстанавливается. Бэкапы: $DUMP_BAK $BACKUP_FILE; fstab: /root/fstab.bak-*\"\n            RB_CRITICAL=1\n            echo \"Для восстановления вручную: tar -xzf \\\"$BACKUP_FILE\\\" -C /home\" > /root/ВОССТАНОВИТЕ_ИЗ_АРХИВА.txt 2>/dev/null || true\n        fi\n    elif [ \"$STAGE\" = \"table_written\" ]; then\n        if [ -n \"$DUMP_BAK\" ] && [ -f \"$DUMP_BAK\" ]; then\n            log \"возвращаю таблицу разделов из $DUMP_BAK\"\n            sfdisk --force \"$DISK\" < \"$DUMP_BAK\" >/dev/null 2>&1\n            sync\n            partprobe \"$DISK\" >/dev/null 2>&1\n            sleep 3\n            log \"таблица возвращена\"\n        else\n            log \"внимание: бэкапа таблицы нет — пропускаю шаг\"\n        fi\n    else\n        log \"таблица не менялась — пропускаю шаг\"\n    fi\n    if [ \"$STAGE\" = \"root_resizing\" ]; then\n        :\n    elif mountpoint -q /home 2>/dev/null; then\n        log \"/home уже смонтирован — пропускаю\"\n    else\n        if mount \"$HOME_PART\" /home 2>/dev/null; then\n            log \"/home смонтирован обратно\"\n        else\n            log \"/home штатно не монтируется — пересоздаю из архива\"\n            mkfs.ext4 -F -q -L home \"$HOME_PART\" 2>/dev/null\n            tune2fs -U \"$OLD_UUID\" \"$HOME_PART\" 2>/dev/null\n            if mount \"$HOME_PART\" /home 2>/dev/null; then\n                tar -xzf \"$BACKUP_FILE\" -C /home 2>/dev/null\n                log \"данные /home восстановлены из архива\"\n            else\n                log \"КРИТИЧНО: /home не восстанавливается. Бэкапы: $DUMP_BAK $BACKUP_FILE; fstab: /root/fstab.bak-*\"\n                RB_CRITICAL=1\n                echo \"Для восстановления вручную: tar -xzf \\\"$BACKUP_FILE\\\" -C /home\" > /root/ВОССТАНОВИТЕ_ИЗ_АРХИВА.txt 2>/dev/null || true\n            fi\n        fi\n    fi\n    if [ -n \"$FSTAB_BAK\" ] && [ -f \"$FSTAB_BAK\" ]; then\n        cp -a \"$FSTAB_BAK\" /etc/fstab 2>/dev/null\n        log \"fstab возвращён из $FSTAB_BAK\"\n    else\n        log \"fstab не менялся — пропускаю\"\n    fi\n    systemctl start display-manager.service sddm.service gdm.service lightdm.service 2>/dev/null\n    systemctl start getty@tty1.service 2>/dev/null || true\n    log \"графика возвращена\"\n    df -h / /home 2>/dev/null | tty_show || true\n    ls /home 2>/dev/null | tty_show || true\n    if [ \"$RB_CRITICAL\" = \"0\" ] && mountpoint -q /home 2>/dev/null && [ -n \"$(ls -A /home 2>/dev/null)\" ]; then\n        log \"чищу архивы бэкапов\"\n        rm -f /root/home-backup-*.tar.gz\n        log \"архивы удалены\"\n    else\n        log \"бэкапы ОСТАВЛЕНЫ (проверьте /home вручную)\"\n    fi\n    if [ \"$STAGE\" = \"root_resizing\" ]; then\n        log \"ОТКАТ ЗАВЕРШЁН: корень расширен, /home пересоздан из архива\"\n    else\n        log \"ОТКАТ ЗАВЕРШЁН: система в исходном состоянии\"\n    fi\n    set -e\n}\n\ndie() { log \"ОШИБКА: $*\"; if [ \"$ROLLBACK_ARMED\" = \"1\" ]; then rollback_full; fi; exit 1; }\n\nNEW_GB=\"${1:-%param1%}\"\ncase \"$NEW_GB\" in\n    ''|*[!0-9]*) die \"введите целое число ГБ (например 50)\" ;;\nesac\n[ \"$NEW_GB\" -gt 0 ] || die \"число ГБ должно быть больше 0\"\n[ \"$EUID\" -eq 0 ] || die \"нужен запуск от root\"\n\nlog \"=== Начало: гашу графику, включаю экран ===\"\nROLLBACK_ARMED=1\ntrap 'rollback_full; exit 1' ERR\nsystemctl stop display-manager.service sddm.service gdm.service lightdm.service 2>/dev/null || true\nsleep 3\nfor u in $(loginctl list-users --no-legend 2>/dev/null | awk '{print $2}' || true); do\n    [ \"$u\" = \"root\" ] || { log \"завершаю сеанс $u\"; loginctl terminate-user \"$u\" 2>/dev/null || true; }\ndone\nsleep 2\nconsole_on\nlog \"=== [1/8] Проверки: разделы, геометрия ===\"\nROOT_PART=$(findmnt -no SOURCE /)\nHOME_PART=$(findmnt -no SOURCE /home || true)\n[ -n \"$ROOT_PART\" ] || die \"не найден раздел /\"\n[ -n \"$HOME_PART\" ] || die \"/home не отдельный раздел\"\nlog \"корень=$ROOT_PART home=$HOME_PART\"\n[ \"$(findmnt -no FSTYPE /)\" = \"ext4\" ] || die \"/ не ext4\"\n[ \"$(findmnt -no FSTYPE /home)\" = \"ext4\" ] || die \"/home не ext4\"\n\nparse_partition() {\n    local part=\"$1\"\n    if [[ \"$part\" =~ ^(.*p)([0-9]+)$ ]]; then\n        echo \"${BASH_REMATCH[1]%p} ${BASH_REMATCH[2]}\"\n    elif [[ \"$part\" =~ ^(.*[^0-9])([0-9]+)$ ]]; then\n        echo \"${BASH_REMATCH[1]} ${BASH_REMATCH[2]}\"\n    else\n        return 1\n    fi\n}\nread -r DISK RNUM <<< \"$(parse_partition \"$ROOT_PART\")\" || die \"не разобрал $ROOT_PART\"\nread -r HDISK HNUM <<< \"$(parse_partition \"$HOME_PART\")\" || die \"не разобрал $HOME_PART\"\n[ \"$DISK\" = \"$HDISK\" ] || die \"/ и /home на разных дисках ($DISK vs $HDISK)\"\n[ \"$HNUM\" -eq $((RNUM + 1)) ] || die \"/home (p$HNUM) не сразу за корнем (p$RNUM)\"\nlog \"диск=$DISK корень=p$RNUM home=p$HNUM\"\n\nROOT_END=$(parted -s \"$DISK\" unit MiB print | awk -v n=\"$RNUM\" '$1==n {print $3}' | tr -d 'MiB')\nHOME_START=$(parted -s \"$DISK\" unit MiB print | awk -v n=\"$HNUM\" '$1==n {print $2}' | tr -d 'MiB')\n[ \"$ROOT_END\" = \"$HOME_START\" ] || die \"зазор/пересечение: корень $ROOT_END, home $HOME_START\"\nNEW_END_MIB=$((ROOT_END + NEW_GB * 1024))\nDISK_END=$(parted -s \"$DISK\" unit MiB print | grep \"^Disk \" | awk '{print $3}' | tr -d 'MiB')\n[ -n \"$DISK_END\" ] || die \"не определил размер диска\"\n[ \"$NEW_END_MIB\" -lt \"$DISK_END\" ] || die \"новый конец $NEW_END_MIB выходит за диск $DISK_END\"\nHOME_SIZE_MIB=$(parted -s \"$DISK\" unit MiB print | awk -v n=\"$HNUM\" '$1==n {print $4}' | tr -d 'MiB')\nHOME_DATA_MIB=$(( $(du -sb /home | cut -f1) / 1048576 ))\nNEW_HOME_MIB=$(( HOME_SIZE_MIB - NEW_GB * 1024 ))\nFIT_RESERVE_MIB=5120\nlog \"данных в /home: ${HOME_DATA_MIB} МБ, /home сейчас ${HOME_SIZE_MIB} MiB, после: ${NEW_HOME_MIB} MiB (запас ${FIT_RESERVE_MIB} MiB)\"\n[ \"$HOME_DATA_MIB\" -le $(( NEW_HOME_MIB - FIT_RESERVE_MIB )) ] || die \"данные (${HOME_DATA_MIB} МБ) не влезут в ужатый /home (${NEW_HOME_MIB} MiB минус запас) — уменьшите ГБ или почистите /home\"\nlog \"забираем у /home ${NEW_GB} ГБ: конец корня ${ROOT_END} -> ${NEW_END_MIB} MiB (диск ${DISK_END} MiB)\"\n\nlog \"=== [2/8] Место под бэкап в /root ===\"\n[ -d /root ] || die \"нет каталога /root\"\n[ -w /root ] || die \"/root недоступен для записи\"\nHOME_USAGE_KB=$(du -sk /home | awk '{print $1}')\nROOTFS_FREE_KB=$(df -k /root | tail -1 | awk '{print $4}')\nBACKUP_MARGIN_KB=$(( 2 * 1024 * 1024 ))\nNEEDED_KB=$(( HOME_USAGE_KB + BACKUP_MARGIN_KB ))\nlog \"/home занято $((HOME_USAGE_KB / 1024)) МБ, на ФС /root свободно $((ROOTFS_FREE_KB / 1024)) МБ, нужно $((NEEDED_KB / 1024)) МБ (архив + запас 2 ГБ)\"\n[ \"$ROOTFS_FREE_KB\" -ge \"$NEEDED_KB\" ] || die \"бэкап (~$((NEEDED_KB / 1024)) МБ) не влезет в /root (свободно $((ROOTFS_FREE_KB / 1024)) МБ) — почистите / или разгрузите /home\"\n\nlog \"=== [3/8] Бэкап /home ===\"\nBACKUP_FILE=\"/root/home-backup-$(date +%Y%m%d-%H%M%S).tar.gz\"\nOLD_UUID=$(blkid -s UUID -o value \"$HOME_PART\")\nlog \"UUID /home=$OLD_UUID, архив=$BACKUP_FILE\"\nTAR_RC=0\ntar --exclude='./*/.cache' --totals -czf \"$BACKUP_FILE\" -C /home . 2>&1 | tty_show &\nTAR_PID=$!\nwhile kill -0 \"$TAR_PID\" 2>/dev/null; do\n    sleep 10\n    if [ -f \"$BACKUP_FILE\" ]; then log \"бэкап пишется: $(du -sh \"$BACKUP_FILE\" | cut -f1)\"; fi\ndone\nwait \"$TAR_PID\" || TAR_RC=$?\n[ \"$TAR_RC\" -le 1 ] || die \"tar код $TAR_RC, архив не создан\"\n[ \"$TAR_RC\" -eq 0 ] || log \"внимание: tar код 1 (файлы менялись) — решает проверка ниже\"\ntar -tzf \"$BACKUP_FILE\" > /dev/null || die \"архив $BACKUP_FILE битый\"\nlog \"архив цел: $(du -sh \"$BACKUP_FILE\" | cut -f1)\"\nFSTAB_BAK=\"/root/fstab.bak-$(date +%Y%m%d-%H%M%S)\"\ncp -a /etc/fstab \"$FSTAB_BAK\"\nif grep -q \" /home \" /etc/fstab; then\n    sed -i 's|^\\(UUID=[^ ]*[ ]\\+/home[ ]\\+ext4[ ]\\+\\)defaults|\\1defaults,nofail|' /etc/fstab\n    log \"fstab: $(grep ' /home ' /etc/fstab)\"\nelse\n    log \"внимание: /home нет в fstab\"\nfi\nSTAGE=\"backed_up\"\n\nlog \"=== [4/8] Размонтирование /home (графика погашена в начале) ===\"\nconsole_on\nlog \"дерево монтирований под /home:\"\nfindmnt -R -n -o TARGET,SOURCE,FSTYPE,OPTIONS /home 2>/dev/null || true\nfor m in $(findmnt -R -n -o TARGET /home 2>/dev/null | tail -n +2 | sort -r); do\n    log \"снимаю вложенное: $m\"\n    umount \"$m\" || true\ndone\nlog \"cwd/root внутри /home:\"\nls -l /proc/[0-9]*/cwd /proc/[0-9]*/root 2>/dev/null | grep -E \" /home\" || log \"(таких нет)\"\nUMOUNTED=0\nfor i in 1 2 3; do\n    if umount /home 2>/dev/null; then UMOUNTED=1; break; fi\n    log \"попытка $i: занят, завершаю держателей\"\n    fuser -km /home || true\n    sleep 5\ndone\n[ \"$UMOUNTED\" = \"1\" ] || die \"не размонтировался (диск НЕ тронут)\"\nlog \"/home размонтирован\"\nSTAGE=\"home_umounted\"\n\nlog \"=== [5/8] Переразметка (sfdisk) ===\"\nDUMP_BAK=\"/root/parts.dump-$(date +%Y%m%d-%H%M%S).bak\"\nsfdisk --dump \"$DISK\" > \"$DUMP_BAK\"\nlog \"бэкап таблицы: $DUMP_BAK\"\nROOT_START_SEC=$(grep -E \"^${DISK}(p)?${RNUM} :\" \"$DUMP_BAK\" | sed 's/.*start=[[:space:]]*\\([0-9]*\\).*/\\1/')\nP3TYPE=$(grep -E \"^${DISK}(p)?${HNUM} :\" \"$DUMP_BAK\" | sed -n 's/.*type=\\([^,]*\\).*/\\1/p')\n[ -n \"$ROOT_START_SEC\" ] && [ -n \"$P3TYPE\" ] || die \"не разобрал дамп таблицы\"\nP3NAME=$(grep -E \"^${DISK}(p)?${HNUM} :\" \"$DUMP_BAK\" | sed -n 's/.*name=\"\\([^\"]*\\)\".*/\\1/p')\nif [ -n \"$P3NAME\" ]; then P3NAMEOPT=\", name=\\\"${P3NAME}\\\"\"; else P3NAMEOPT=\"\"; log \"у исходного p${HNUM} нет имени — создаю без имени\"; fi\nLAST_LBA=$(grep '^last-lba:' \"$DUMP_BAK\" | awk '{print $2}' | tr -d ',')\nNEW_P2_SIZE_SEC=$(( NEW_END_MIB * 2048 - ROOT_START_SEC ))\nNEW_P3_START_SEC=$(( NEW_END_MIB * 2048 ))\nNEW_P3_SIZE_SEC=$(( LAST_LBA - NEW_P3_START_SEC + 1 ))\n[ \"$NEW_P3_SIZE_SEC\" -gt 20480 ] || die \"остаток под /home мал ($((NEW_P3_SIZE_SEC / 2048)) MiB)\"\nlog \"p${RNUM}: start=${ROOT_START_SEC} size=${NEW_P2_SIZE_SEC}; p${HNUM}: start=${NEW_P3_START_SEC} size=${NEW_P3_SIZE_SEC}\"\ngrep -v -E \"^${DISK}(p)?${HNUM} :\" \"$DUMP_BAK\" | sed -E \"s|^(${DISK}(p)?${RNUM}[[:space:]]*:[[:space:]]*start=[[:space:]]*[0-9]+,[[:space:]]*size=[[:space:]]*)[0-9]+|\\1${NEW_P2_SIZE_SEC}|\" > /tmp/parts.new\necho \"${HOME_PART} : start=${NEW_P3_START_SEC}, size=${NEW_P3_SIZE_SEC}, type=${P3TYPE}${P3NAMEOPT}\" >> /tmp/parts.new\nlog \"применяемая таблица:\"\ncat /tmp/parts.new | tty_show\nsfdisk --force \"$DISK\" < /tmp/parts.new 2>&1 | tty_show\nsync\nSTAGE=\"table_written\"\n\nlog \"=== [6/8] Перечитывание таблицы ядром ===\"\nkernel_mib() { echo $(( $(blockdev --getsize64 \"$ROOT_PART\") / 1048576 )); }\nEXPECTED_MIB=$((NEW_P2_SIZE_SEC / 2048))\npartprobe \"$DISK\" || true\nsleep 3\nif [ \"$(kernel_mib)\" -lt $((EXPECTED_MIB - 2)) ] || [ \"$(kernel_mib)\" -gt $((EXPECTED_MIB + 2)) ]; then\n    log \"первая попытка не удалась, пробую partx\"\n    partx -u \"$DISK\" || true\n    sleep 3\nfi\nKERN=$(kernel_mib)\nlog \"ядро видит размер p${RNUM}: ${KERN} MiB, ожидалось: ${EXPECTED_MIB} MiB (конец ${NEW_END_MIB} MiB)\"\nif [ \"$KERN\" -lt $((EXPECTED_MIB - 2)) ] || [ \"$KERN\" -gt $((EXPECTED_MIB + 2)) ]; then\n    die \"ядро не перечитало таблицу — откатываюсь к исходному состоянию\"\nfi\n\nlog \"=== [7/8] resize2fs корня ===\"\n# С этого места таблица не откатывается: ФС корня может быть уже больше старого раздела.\nSTAGE=\"root_resizing\"\nresize2fs \"$ROOT_PART\" 2>&1 | tty_show\nlog \"корень расширен: $(df -h / | tail -1)\"\n\nlog \"=== [8/8] Новый /home, возврат данных и графики ===\"\nmkfs.ext4 -F -q -L home \"$HOME_PART\"\ntune2fs -U \"$OLD_UUID\" \"$HOME_PART\"\nmount /home\ntar -xzf \"$BACKUP_FILE\" -C /home 2>&1 | tty_show\nsync\nROLLBACK_ARMED=0\ntrap - ERR\nsystemctl start display-manager.service sddm.service gdm.service lightdm.service 2>/dev/null || true\nsleep 2\nlog \"итог:\"\ndf -h / /home 2>&1 | tty_show\nls /home 2>&1 | tty_show\nif [ -n \"$(ls -A /home)\" ]; then\n    FREED_BEFORE_KB=$(df -k / | tail -1 | awk '{print $4}')\n    rm -f /root/home-backup-*.tar.gz /root/fstab.bak-* /root/parts.dump-*.bak /root/disk_resize.state /tmp/parts.new\n    FREED_AFTER_KB=$(df -k / | tail -1 | awk '{print $4}')\n    log \"бэкапы удалены, освобождено ~$(((FREED_AFTER_KB - FREED_BEFORE_KB) / 1024)) МБ на /\"\nelse\n    log \"внимание: /home пуст — бэкапы ОСТАВЛЯЮ, разберитесь вручную и удалите /root/home-backup-*.tar.gz\"\nfi\nlog \"УСПЕШНО. Перезагружаю для контроля загрузки.\"\nlog \"Экран можно не трогать — ПК перезагрузится сам.\"\nchvt 1 2>/dev/null || true\nsleep 5\nsync\nreboot\nDISK_RESIZE_EOF\nchmod +x /root/disk_resize.sh\nrm -f /root/resize.log\nsetsid nohup bash /root/disk_resize.sh %param1% >>/root/resize.log 2>&1 < /dev/null &\necho \"Запущено в фоне (PID $!). Лог: /root/resize.log, прогресс — на экране ПК (TTY1)\"\necho \"Обрыв SSH безопасен. Финал: успех + автоперезагрузка, либо АВТООТКАТ к исходному.\"\nsleep 3\ntail -n 25 /root/resize.log || true\n",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Расширяет корень / за счёт начала /home (GPT, ext4). Запуск фоном, лог /root/resize.log, в конце автоперезагрузка. При любом сбое после начала работ — АВТООТКАТ к исходному состоянию (таблица, /home, fstab, графика). Ручных исправлений не требуется. Проверяет влезание данных в ужатый /home; бэкапы удаляет сам. Проверяет влезание бэкапа в /root. Прогресс дублируется на экран ПК. Графика гасится сразу в начале, прогресс бэкапа виден на экране.",
+                        "description": "Расширяет корень / за счёт начала /home (GPT, ext4). Запуск фоном, лог /root/resize.log, в конце автоперезагрузка. При сбое до расширения корня — АВТООТКАТ к исходному состоянию (таблица, /home, fstab, графика); при сбое после — корень остаётся расширенным, /home пересоздаётся из архива. Ручных исправлений не требуется. Проверяет влезание данных в ужатый /home; бэкапы удаляет сам. Проверяет влезание бэкапа в /root. Прогресс дублируется на экран ПК. Графика гасится сразу в начале, прогресс бэкапа виден на экране.",
                         "iid": "b06b4c0098454f39af9174a738727cde",
                         "name": "Расширить / за счёт /home (фоном, с экраном)",
                         "params": [
@@ -4598,7 +5076,7 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "",
+                        "description": "Устанавливает только пакет-установщик install-kompas-v25, сам КОМПАС-3D не ставится",
                         "iid": "0e7d8c3c9d0b40cc996f6afd9c1a9dc3",
                         "name": "Только установка пакета (Без установки самого Компаса)",
                         "params": [],
@@ -4613,7 +5091,7 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "",
+                        "description": "Устанавливает учебную версию КОМПАС-3D. Пакет install-kompas-v25 должен быть уже установлен",
                         "iid": "ab6681b2df0a49869b1495e5b88b2779",
                         "name": "Установка компаса (пакет должен быть установлен)",
                         "params": [],
@@ -4626,11 +5104,11 @@
                     {
                         "commands": [
                             {
-                                "text": "py-ini-config set /etc/sddm.conf Autologin User %param1% && systemctl restart sddm",
+                                "text": "set -e\npy-ini-config set -c /etc/sddm.conf Autologin User %param1%\nsystemctl restart sddm",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Сменить пользователя",
+                        "description": "Включает автоматический вход указанного пользователя (/etc/sddm.conf) и перезапускает SDDM: открытые графические сеансы завершатся",
                         "iid": "3d47e35ed8434702b40723c3df08bd67",
                         "name": "Автологин",
                         "params": [
@@ -4641,7 +5119,7 @@
                     {
                         "commands": [
                             {
-                                "text": "py-ini-config set /etc/sddm.conf.d/kde_settings.conf Autologin User kiosk && systemctl restart sddm\nsleep 5\nsudo -u kiosk DISPLAY=:0 XAUTHORITY=/home/kiosk/.Xauthority SITE=\"%param1%\" bash -c '\nxdotool key Tab Tab Tab Tab\nxdotool type --delay 40 \"$SITE\"\nxdotool key Return\n'",
+                                "text": "set -e\n# /etc/sddm.conf читается последним и перекрывает sddm.conf.d: тот же файл, что в задаче «Автологин».\npy-ini-config set -c /etc/sddm.conf Autologin User kiosk\nsystemctl restart sddm\nsleep 5\nsudo -u kiosk DISPLAY=:0 XAUTHORITY=/home/kiosk/.Xauthority SITE=\"%param1%\" bash -c '\nxdotool key Tab Tab Tab Tab\nxdotool type --delay 40 \"$SITE\"\nxdotool key Return\n'",
                                 "type": "ssh"
                             }
                         ],
@@ -4661,7 +5139,7 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Загрузиться в Киоск и запустить сайт\n\nТолько вводит адрес сайта в текущем сеансе; автологин не изменяется, SDDM не перезапускается. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "description": "Вводит адрес сайта в открытом киоске текущего сеанса\n\nТолько вводит адрес сайта в текущем сеансе; автологин не изменяется, SDDM не перезапускается. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "70826f50d69d448a82e9d45c0cc2e83b",
                         "name": "Запуск в текущем сеансе (автоопределение пользователя)",
                         "params": [
@@ -4685,19 +5163,19 @@
                     {
                         "commands": [
                             {
-                                "text": ".\\rpm\\%param1%.rpm::%login%@%hostname%:/tmp/%param1%.rpm",
+                                "text": "%param1%::%login%@%hostname%:/tmp/%param1:filename%",
                                 "type": "sftp"
                             },
                             {
-                                "text": "rpm -ivh /tmp/%param1%.rpm && rm -f /tmp/%param1%.rpm",
+                                "text": "package=\"/tmp/$(printf '%s' '%param1:filename:base64%' | base64 -d)\"\nrpm -ivh \"$package\"\nrc=$?\nrm -f \"$package\"\nexit $rc",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Загружает RPM файл через SFTP и устанавливает его",
+                        "description": "Копирует выбранный RPM-пакет на хост и устанавливает его",
                         "iid": "59038f6c163f4490a25bb86aafe044bb",
                         "name": "kiosk-install-rpm",
                         "params": [
-                            "Имя RPM файла (без .rpm)"
+                            "file:RPM-пакет"
                         ],
                         "timeout": 1800
                     },
@@ -4713,7 +5191,7 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Запуск сайта для МЦКО\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "description": "Вводит адрес сайта в открытом киоске текущего сеанса\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "2f81b2c72b14454cb03e4c7acf80abd8",
                         "name": "kiosk-run-site",
                         "params": [
@@ -4733,7 +5211,7 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Запуск сайта для МЦКО\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
+                        "description": "Вводит логин и пароль на открытой странице МЦКО в текущем сеансе\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "cad2be85b270433caa1d4871f024c114",
                         "name": "Нагрузочное (запуск)",
                         "params": [
@@ -4757,7 +5235,7 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "",
+                        "description": "Обновляет кэш репозиториев и устанавливает киоск mwts-full",
                         "iid": "3800ee74ab104addb34725f50077b8a3",
                         "name": "Установка",
                         "params": [],
@@ -4766,17 +5244,17 @@
                     {
                         "commands": [
                             {
-                                "background": true,
+                                "background": false,
                                 "desktop_session": false,
-                                "text": "dnf --refresh makecache\ndnf up -y mwts-*",
+                                "text": "set -e\ndnf --refresh makecache\ndnf up -y 'mwts-*'",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "",
+                        "description": "Обновляет пакеты киоска mwts",
                         "iid": "7bca41b0a8954b0daf998dd8980adbef",
                         "name": "Обновление",
                         "params": [],
-                        "timeout": 60
+                        "timeout": 600
                     },
                     {
                         "commands": [
@@ -4853,7 +5331,7 @@
                         ],
                         "description": "Запуск нагрузочного тестирования в окружении пользователя",
                         "iid": "c4f44b8b6f544c3681c341e655796941",
-                        "name": "Нагрузочное тестирование (Если выбор педмета)",
+                        "name": "Нагрузочное тестирование (если выбор предмета)",
                         "params": [
                             "Домен (без mcko.ru)",
                             "Логин",
@@ -4872,7 +5350,7 @@
                             {
                                 "background": true,
                                 "desktop_session": true,
-                                "text": "# УКАЗАТЬ СВОИ ДАННЫЕ!!!\n\ndomain='XXXdiagXXX'\nlogin='YYYY'\npassword='ZZZZZZ'\n\nurl=url=\"http://$domain.mcko.ru/test/?login=$login&password=$password\"\n\nmwts-browser --start-maximized \"$url\"\n",
+                                "text": "# УКАЗАТЬ СВОИ ДАННЫЕ!!!\n\ndomain='XXXdiagXXX'\nlogin='YYYY'\npassword='ZZZZZZ'\n\nurl=\"https://$domain.mcko.ru/test/?login=$login&password=$password\"\n\nmwts-browser --start-maximized \"$url\"\n",
                                 "type": "ssh"
                             },
                             {
@@ -4882,7 +5360,7 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Запуск Нагрузочного тестировния без ввода параметров. Их необходимо явно указать в тексте команды",
+                        "description": "Запуск нагрузочного тестирования без ввода параметров. Домен, логин и пароль нужно указать в тексте команды",
                         "iid": "36240e92aa0f40e0966603d8339192b5",
                         "name": "Нагрузочное-авто",
                         "params": [],
@@ -4895,7 +5373,7 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "",
+                        "description": "Закрывает браузер киоска mwts-browser",
                         "iid": "a010ade7c8af49bcacc5bf5ba24e65b9",
                         "name": "Убить браузер",
                         "params": [],
@@ -4908,7 +5386,7 @@
                                 "type": "ssh"
                             }
                         ],
-                        "description": "",
+                        "description": "Удаляет киоск mwts-full",
                         "iid": "bdf096baab7641f48bb6e30232a6adbf",
                         "name": "Удаление",
                         "params": [],
@@ -4919,11 +5397,11 @@
                             {
                                 "background": false,
                                 "desktop_session": false,
-                                "text": "systemctl disable --now mwts-daemon.service nftables.service 2>/dev/null || true\n\nnft flush ruleset\n\nrm -rf /etc/nftables /etc/nftables.conf.d\nrm -f /etc/nftables.conf /etc/sysconfig/nftables.conf\nrm -f /run/udev/rules.d/mwts-block-usb.rules\n\nudevadm control --reload-rules\nudevadm trigger\nsystemctl daemon-reload",
+                                "text": "set +e\nsystemctl disable --now mwts-daemon.service nftables.service 2>/dev/null\nnft flush ruleset\nrm -rf /etc/nftables /etc/nftables.conf.d\nrm -f /etc/nftables.conf /etc/sysconfig/nftables.conf\nrm -f /run/udev/rules.d/mwts-block-usb.rules\nudevadm control --reload-rules\nudevadm trigger\nsystemctl daemon-reload\n# nft flush ruleset удаляет и правила firewalld: перезапуск возвращает их.\nsystemctl try-restart firewalld 2>/dev/null\necho \"Правила киоска сняты\"",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "",
+                        "description": "Снимает защиту киоска: останавливает mwts-daemon и nftables, очищает все правила nftables, удаляет их файлы настроек (/etc/nftables*) и блокировку USB. Если включён firewalld, он перезапускается, чтобы вернуть свои правила",
                         "iid": "cfc031d75a924b92b43586be77281064",
                         "name": "Снести правила",
                         "params": [],
