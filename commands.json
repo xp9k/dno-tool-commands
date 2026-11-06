@@ -5410,22 +5410,5 @@
                 ]
             }
         ]
-    },
-    {
-        "commands": [
-            {
-                "background": false,
-                "desktop_session": false,
-                "text": "%param1%",
-                "type": "ssh"
-            }
-        ],
-        "description": "Выполняет произвольную команду на удалённом хосте",
-        "iid": "537199a6592347b89a90733133d08729",
-        "name": "Своя команда",
-        "params": [
-            "Текст команды"
-        ],
-        "timeout": 7200
     }
 ]
