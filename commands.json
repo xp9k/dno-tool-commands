@@ -15,6 +15,7 @@
                                 "description": "Показывает историю операций dnf",
                                 "iid": "dae3ed3901fd4597be4bfc9d57c69ff4",
                                 "name": "История операций",
+                                "params": [],
                                 "timeout": 30
                             },
                             {
@@ -27,6 +28,7 @@
                                 "description": "Показывает недавно установленные пакеты",
                                 "iid": "17a9913d114a4c0db163d2c059b2ff70",
                                 "name": "Недавние пакеты",
+                                "params": [],
                                 "timeout": 30
                             },
                             {
@@ -39,6 +41,7 @@
                                 "description": "Показывает все установленные пакеты",
                                 "iid": "42c40b983562448c9868a1a83aebdef1",
                                 "name": "Установленные пакеты",
+                                "params": [],
                                 "timeout": 30
                             },
                             {
@@ -51,6 +54,7 @@
                                 "description": "Показывает доступные пакеты",
                                 "iid": "08bd1d2706e94ffa9f5872ea67656f6d",
                                 "name": "Доступные пакеты",
+                                "params": [],
                                 "timeout": 30
                             },
                             {
@@ -112,6 +116,7 @@
                                 "description": "Показывает все RPM-пакеты",
                                 "iid": "88d2d800701e44eb82f7787e115459a6",
                                 "name": "Все RPM-пакеты",
+                                "params": [],
                                 "timeout": 30
                             },
                             {
@@ -158,6 +163,7 @@
                                 "description": "Версия EPM",
                                 "iid": "d75ffa4907714c52983e8e91cde0a4c6",
                                 "name": "EPM версия",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -170,6 +176,7 @@
                                 "description": "Список доступных пакетов в epmplay",
                                 "iid": "d17efb2616744d40acbe817ef74ad596",
                                 "name": "epmplay список",
+                                "params": [],
                                 "timeout": 30
                             },
                             {
@@ -212,6 +219,7 @@
                                 "description": "Обновление индекса EPM",
                                 "iid": "60de9d03dc784de1b26a4265f89b8de4",
                                 "name": "EPM update",
+                                "params": [],
                                 "timeout": 60
                             },
                             {
@@ -224,6 +232,7 @@
                                 "description": "Полное обновление системы через EPM",
                                 "iid": "d92f9bb1b2f84f0dac4cb1ba57dd18a4",
                                 "name": "EPM full-upgrade",
+                                "params": [],
                                 "timeout": 600
                             },
                             {
@@ -236,6 +245,7 @@
                                 "description": "Проверка целостности пакетов EPM",
                                 "iid": "84b40fa3bdea4d82b135e1966f9c1667",
                                 "name": "EPM check",
+                                "params": [],
                                 "timeout": 60
                             },
                             {
@@ -248,6 +258,7 @@
                                 "description": "Список установленных пакетов EPM",
                                 "iid": "62322d8023634f78bd358a6646970e81",
                                 "name": "EPM installed",
+                                "params": [],
                                 "timeout": 30
                             }
                         ]
@@ -343,6 +354,7 @@
                                 "description": "Обновляет все пакеты системы",
                                 "iid": "5395331b86e04c04a85a803818f9bc0a",
                                 "name": "Обновление системы",
+                                "params": [],
                                 "timeout": 3600
                             },
                             {
@@ -355,6 +367,7 @@
                                 "description": "Синхронизирует версию дистрибутива",
                                 "iid": "76261cd6600e428eb57f4ce7ab9b1678",
                                 "name": "Синхронизация дистрибутива",
+                                "params": [],
                                 "timeout": 3600
                             },
                             {
@@ -367,6 +380,7 @@
                                 "description": "Очищает кэш пакетного менеджера",
                                 "iid": "ad02f8a2d09a4799ae0b414f5409ebf2",
                                 "name": "Очистка кэша dnf",
+                                "params": [],
                                 "timeout": 30
                             }
                         ]
@@ -383,6 +397,7 @@
                                 "description": "Проверка базы данных RPM",
                                 "iid": "05847cdb8c5f4ecd99d7d2fb1b1e7699",
                                 "name": "dnf check",
+                                "params": [],
                                 "timeout": 30
                             },
                             {
@@ -410,6 +425,7 @@
                                 "description": "Проверка доступных обновлений",
                                 "iid": "f2124fa1775743f0aa8e90240ab17552",
                                 "name": "check-update",
+                                "params": [],
                                 "timeout": 60
                             },
                             {
@@ -458,6 +474,7 @@
                         "description": "Показывает активные службы",
                         "iid": "371912dea53141a2a70de1c6d17ac0a6",
                         "name": "Активные службы",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -470,6 +487,7 @@
                         "description": "Показывает упавшие службы",
                         "iid": "d4985c36350847bb9b36ef850698330d",
                         "name": "Упавшие службы",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -482,6 +500,7 @@
                         "description": "Показывает включённые службы",
                         "iid": "40b27bd623d84cb7952b8f32fcd65abb",
                         "name": "Включённые службы",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -618,6 +637,7 @@
                         "description": "Текущие настройки времени и часового пояса",
                         "iid": "d61e25f9785d4e268ef6f86f84d4d5ed",
                         "name": "Статус времени",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -645,6 +665,7 @@
                         "description": "Включить NTP синхронизацию",
                         "iid": "0a6ab77163fd4ee88fdefebf1a46862e",
                         "name": "Включить NTP",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -657,6 +678,7 @@
                         "description": "Отключить NTP синхронизацию",
                         "iid": "00e4d0b025624fb9aed3f883facee906",
                         "name": "Отключить NTP",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -669,6 +691,7 @@
                         "description": "Источники времени chrony",
                         "iid": "f569fa30c2e24af48f37dbe829238e81",
                         "name": "Chrony источники",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -681,6 +704,7 @@
                         "description": "Статус синхронизации chrony",
                         "iid": "07727f984d034233a16a5734be84a4fc",
                         "name": "Chrony статус",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -708,6 +732,7 @@
                         "description": "Синхронизация аппаратных часов",
                         "iid": "4bdac14362fc4d119528cc60c95b33b0",
                         "name": "Синхронизировать часы",
+                        "params": [],
                         "timeout": 10
                     }
                 ]
@@ -724,6 +749,7 @@
                         "description": "Выключает систему через 1 минуту",
                         "iid": "b07cb8339fa04e318e69a3d985079e88",
                         "name": "Выключение",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -736,6 +762,7 @@
                         "description": "Перезагружает систему",
                         "iid": "9898c9bf7076407caae95812003fc015",
                         "name": "Перезагрузка",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -748,6 +775,7 @@
                         "description": "Перезагрузка через 1 минуту",
                         "iid": "e32c8e18f2904cad876aa41b9cd87430",
                         "name": "Перезагрузка (отложенная)",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -760,6 +788,7 @@
                         "description": "Отменяет запланированное выключение",
                         "iid": "2ab1bfe3e97e49cba4f729aa11ca3838",
                         "name": "Отменить выключение",
+                        "params": [],
                         "timeout": 10
                     }
                 ]
@@ -778,6 +807,7 @@
                                 "description": "Версия ядра",
                                 "iid": "2df698cbb6724a34a77e9a25e8fe266b",
                                 "name": "Версия ядра",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -790,6 +820,7 @@
                                 "description": "Полная информация о ядре",
                                 "iid": "7fdf0d7c43ca4230a9bbb0f1ef82fdaa",
                                 "name": "Ядро полностью",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -802,6 +833,7 @@
                                 "description": "Параметры загрузки ядра",
                                 "iid": "1918c49db2104c77ae1738d58114781a",
                                 "name": "Параметры ядра",
+                                "params": [],
                                 "timeout": 10
                             }
                         ]
@@ -818,6 +850,7 @@
                                 "description": "Загруженные модули ядра",
                                 "iid": "393cab0986b8428e98335be588537a69",
                                 "name": "Модули ядра",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -879,6 +912,7 @@
                                 "description": "Текущая запись GRUB",
                                 "iid": "84fc4d7e3d48442ea6fcafcfbf1167e2",
                                 "name": "GRUB запись",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -891,6 +925,7 @@
                                 "description": "Доступные записи загрузки",
                                 "iid": "2cb605f5d6ed448e895262a78f602fc2",
                                 "name": "GRUB записи",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -903,6 +938,7 @@
                                 "description": "Ошибки ядра",
                                 "iid": "da288f2050bc41c4af7f61099f35337b",
                                 "name": "Ошибки ядра",
+                                "params": [],
                                 "timeout": 15
                             }
                         ]
@@ -931,6 +967,7 @@
                                 "description": "Показывает имя текущего пользователя и его ID.",
                                 "iid": "743ebc2c04714af2b3b101bb56fe833e",
                                 "name": "Текущий пользователь",
+                                "params": [],
                                 "timeout": 20
                             },
                             {
@@ -947,6 +984,7 @@
                                 "description": "Показывает список пользователей в системе.",
                                 "iid": "47eb649dbaaa42cfa098ead0b7eeb02f",
                                 "name": "Список пользователей",
+                                "params": [],
                                 "timeout": 15
                             },
                             {
@@ -959,6 +997,7 @@
                                 "description": "Подробная информация о пользователях онлайн",
                                 "iid": "0ce6f7da47d74a79b6605f7848897617",
                                 "name": "Подробная информация о пользователях онлайн",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -971,6 +1010,7 @@
                                 "description": "Показывает все группы в системе",
                                 "iid": "ffbd22298a5047b3936683780885c1d0",
                                 "name": "Список групп",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -1241,6 +1281,7 @@
                         "description": "Устанавливает авторизацию MOS.RU",
                         "iid": "b6c1f329bf1c4d5882841f3bb21908b8",
                         "name": "Установить авторизацию MOS.RU",
+                        "params": [],
                         "timeout": 60
                     },
                     {
@@ -1253,6 +1294,7 @@
                         "description": "Удаляет авторизацию MOS.RU",
                         "iid": "a2a3ac6d0b2240b787550b67d6a7d979",
                         "name": "Удалить авторизацию MOS.RU",
+                        "params": [],
                         "timeout": 60
                     },
                     {
@@ -1302,6 +1344,7 @@
                                 "description": "Последние входы в систему",
                                 "iid": "05cb8b771d144b49b7096629a47f4e28",
                                 "name": "История входов",
+                                "params": [],
                                 "timeout": 15
                             },
                             {
@@ -1314,6 +1357,7 @@
                                 "description": "Неудачные попытки входа",
                                 "iid": "972b84c6aba343e69eac3e97d83992cc",
                                 "name": "Неудачные входы",
+                                "params": [],
                                 "timeout": 15
                             },
                             {
@@ -1326,6 +1370,7 @@
                                 "description": "Кто сейчас в системе",
                                 "iid": "77e19c553047420fbdfa5e2912ab43fa",
                                 "name": "Пользователи онлайн",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -1338,6 +1383,7 @@
                                 "description": "Кто в системе и чем занят",
                                 "iid": "1fabf915fb0d4f8e83f46f72ce6ded19",
                                 "name": "Активность пользователей",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -1384,6 +1430,7 @@
                                 "description": "SSH сессии",
                                 "iid": "af382b9c18b64e3895f5d01eba597707",
                                 "name": "SSH сессии",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -1396,6 +1443,7 @@
                                 "description": "Ошибки аутентификации",
                                 "iid": "79c974c3f57344bf9fe72906a41fe281",
                                 "name": "Ошибки входа",
+                                "params": [],
                                 "timeout": 15
                             },
                             {
@@ -1408,6 +1456,7 @@
                                 "description": "Входы в систему за сегодня (audit)",
                                 "iid": "e1ee36ee9da240dbaf07e4bd90073507",
                                 "name": "audit входы",
+                                "params": [],
                                 "timeout": 30
                             },
                             {
@@ -1420,6 +1469,7 @@
                                 "description": "Аудит аутентификации пользователей",
                                 "iid": "45a6e363e3184b7981a6acebbbb5a2b9",
                                 "name": "Аудит аутентификации",
+                                "params": [],
                                 "timeout": 30
                             },
                             {
@@ -1432,6 +1482,7 @@
                                 "description": "Сводный отчет по аутентификации",
                                 "iid": "f5bc5bf1ee5e4a058524c4d50af9ac9b",
                                 "name": "Отчет аутентификации",
+                                "params": [],
                                 "timeout": 30
                             },
                             {
@@ -1459,6 +1510,7 @@
                                 "description": "Конфигурация auditd",
                                 "iid": "93b192a4c08a4a59ba8caf6cd875ccd5",
                                 "name": "Конфиг auditd",
+                                "params": [],
                                 "timeout": 10
                             }
                         ]
@@ -1475,6 +1527,7 @@
                                 "description": "Статус SELinux",
                                 "iid": "b90daed75b1143b3b2dda8e61c339158",
                                 "name": "SELinux статус",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -1487,6 +1540,7 @@
                                 "description": "Подробный статус SELinux",
                                 "iid": "c4f6731eefb04cc0ac5936ddd68edc26",
                                 "name": "SELinux детально",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -1499,6 +1553,7 @@
                                 "description": "Включить SELinux (enforcing)",
                                 "iid": "ea73d20da3cd4acabb472eaaac0bff5c",
                                 "name": "SELinux включить",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -1511,6 +1566,7 @@
                                 "description": "Отключить SELinux (permissive)",
                                 "iid": "1c52b7ea26da40d08fcea9a0114e350a",
                                 "name": "SELinux permissive",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -1523,6 +1579,7 @@
                                 "description": "SELinux denied события",
                                 "iid": "703c0fdcba7b492f86b0ad635430c24c",
                                 "name": "SELinux denied",
+                                "params": [],
                                 "timeout": 20
                             },
                             {
@@ -1535,6 +1592,7 @@
                                 "description": "Конфигурация SELinux",
                                 "iid": "407132f747274cbcbb86a7d4117b368a",
                                 "name": "SELinux конфиг",
+                                "params": [],
                                 "timeout": 10
                             }
                         ]
@@ -1555,6 +1613,7 @@
                                 "description": "Текущая конфигурация SSH сервера",
                                 "iid": "5d41c974db844f4f9bd5584f33051c70",
                                 "name": "Конфиг SSH",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -1567,6 +1626,7 @@
                                 "description": "Активные SSH соединения",
                                 "iid": "f16a570b87044f78bcb2427a14b2291a",
                                 "name": "SSH соединения",
+                                "params": [],
                                 "timeout": 10
                             },
                             {
@@ -1579,6 +1639,7 @@
                                 "description": "Последние SSH события",
                                 "iid": "b776a758efb24589b0c72402d1d91a82",
                                 "name": "SSH логи",
+                                "params": [],
                                 "timeout": 15
                             },
                             {
@@ -1591,6 +1652,7 @@
                                 "description": "Показать авторизованные SSH ключи",
                                 "iid": "0a2686791387468fbf81d634b2e01e9a",
                                 "name": "SSH ключи пользователя",
+                                "params": [],
                                 "timeout": 10
                             }
                         ]
@@ -1607,6 +1669,7 @@
                                 "description": "Перезапуск SSH сервера",
                                 "iid": "1d91ec641672421e8d83d68d2c63785f",
                                 "name": "Перезапуск SSH",
+                                "params": [],
                                 "timeout": 15
                             },
                             {
@@ -1619,6 +1682,7 @@
                                 "description": "Запретить вход root по SSH",
                                 "iid": "163326949f1741a2adfce27328f886f0",
                                 "name": "Запретить root SSH",
+                                "params": [],
                                 "timeout": 15
                             },
                             {
@@ -1643,6 +1707,7 @@
                                 "description": "Разрешает вход root по SSH: убирает root из /etc/ssh/denyusers, включает PermitRootLogin и перезапускает sshd после проверки конфигурации",
                                 "iid": "3a870f3e438c4a709f9fadcc877f2796",
                                 "name": "Разрешить root SSH",
+                                "params": [],
                                 "timeout": 30
                             },
                             {
@@ -1655,6 +1720,7 @@
                                 "description": "Отключить аутентификацию по паролю (только ключи)",
                                 "iid": "505c4016e461416b869210b8313d144d",
                                 "name": "SSH только ключи",
+                                "params": [],
                                 "timeout": 15
                             },
                             {
@@ -1667,6 +1733,7 @@
                                 "description": "Включить аутентификацию по паролю",
                                 "iid": "781baf57d1734eb8976c1b3d0c64a605",
                                 "name": "SSH пароли включить",
+                                "params": [],
                                 "timeout": 15
                             }
                         ]
@@ -1698,6 +1765,7 @@
                                 "description": "Удаляет все ключи из ~/.ssh/authorized_keys учётной записи подключения, копия сохраняется рядом. Ключ DNO Tool тоже удаляется: дальше вход на хост возможен только по паролю",
                                 "iid": "1364ae7f08df41f280b71a194517083f",
                                 "name": "Удалить SSH ключи",
+                                "params": [],
                                 "timeout": 10
                             }
                         ]
@@ -1720,6 +1788,7 @@
                         "description": "Показывает время работы и нагрузку",
                         "iid": "206e0314563f42829ec7bec5c85891af",
                         "name": "Время работы",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -1732,6 +1801,7 @@
                         "description": "Показывает использование памяти",
                         "iid": "2108c90dea9c4951a545c7a9158ac34e",
                         "name": "Использование памяти",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -1744,6 +1814,7 @@
                         "description": "Показывает использование дискового пространства",
                         "iid": "13e2e02c16264269872736b0a3f8ddca",
                         "name": "Дисковое пространство",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -1756,6 +1827,7 @@
                         "description": "Показывает использование inode",
                         "iid": "95ebcd32ccd7421eb5dd6d50bc832c20",
                         "name": "Inode",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -1768,6 +1840,7 @@
                         "description": "Показывает процессы по потреблению CPU",
                         "iid": "282541c0ee02444aaa5d526380093732",
                         "name": "Топ процессов (CPU)",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -1780,6 +1853,7 @@
                         "description": "Показывает процессы по потреблению памяти",
                         "iid": "25fd09fcae534d35b47173e8f8a3ccdd",
                         "name": "Топ процессов (RAM)",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -1792,6 +1866,7 @@
                         "description": "Показывает информацию о процессоре",
                         "iid": "fe3bda3ec3ba4361976bef3d0c11aa0d",
                         "name": "Информация о CPU",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -1804,6 +1879,7 @@
                         "description": "Подробная информация о CPU",
                         "iid": "4e2653193ccf4efba8b0e977a4db5853",
                         "name": "lscpu",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -1816,6 +1892,7 @@
                         "description": "Статистика виртуальной памяти (5 секунд)",
                         "iid": "017a2703140d4b2e81db69bdb7110f52",
                         "name": "vmstat",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -1828,6 +1905,7 @@
                         "description": "Статистика ввода-вывода",
                         "iid": "dbd9f49794e14870a4a2b0ec6625ac17",
                         "name": "iostat",
+                        "params": [],
                         "timeout": 15
                     }
                 ]
@@ -1844,6 +1922,7 @@
                         "description": "Топ 10 процессов по CPU",
                         "iid": "c01c21124933466b9be8b8028f0381b9",
                         "name": "Топ CPU (10)",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -1856,6 +1935,7 @@
                         "description": "Топ 10 процессов по памяти",
                         "iid": "49daf436a6454d4088e9602853372e85",
                         "name": "Топ RAM (10)",
+                        "params": [],
                         "timeout": 15
                     }
                 ]
@@ -1872,6 +1952,7 @@
                         "description": "Показывает блочные устройства",
                         "iid": "f872bf59158d44778b9ab2aaa357640f",
                         "name": "Блочные устройства",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -1884,6 +1965,7 @@
                         "description": "Показывает таблицу разделов",
                         "iid": "07979ec1433b430097d46b0ded24e525",
                         "name": "Разделы диска",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -1896,6 +1978,7 @@
                         "description": "Показывает размер домашних каталогов",
                         "iid": "d66cc53806014921abc35562587b90e5",
                         "name": "Размер /home",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -1908,6 +1991,7 @@
                         "description": "Ищет файлы больше 100МБ",
                         "iid": "fa03192683564bcd93a9acbad8e72035",
                         "name": "Большие файлы (>100МБ)",
+                        "params": [],
                         "timeout": 60
                     },
                     {
@@ -1920,6 +2004,7 @@
                         "description": "Показывает самые большие директории",
                         "iid": "ea6ad976b620406485971b36903f8074",
                         "name": "Топ директорий по размеру",
+                        "params": [],
                         "timeout": 120
                     }
                 ]
@@ -1936,6 +2021,7 @@
                         "description": "Последние 100 записей системного журнала",
                         "iid": "eeff069f879d4815b3294e91a0488f1d",
                         "name": "Системный журнал",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -1948,6 +2034,7 @@
                         "description": "Последние ошибки (priority: err)",
                         "iid": "e4ac2e4d61e740c8b548fdc6874973d6",
                         "name": "Ошибки системы",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -1960,6 +2047,7 @@
                         "description": "Логи за сегодня",
                         "iid": "76b2da33a37b4e1ab36e495e91ef09fe",
                         "name": "Логи за сегодня",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -1972,6 +2060,7 @@
                         "description": "Логи за вчера",
                         "iid": "0e3dfe9d10a74c05b7c2f4eefa5592fc",
                         "name": "Логи за вчера",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -1984,6 +2073,7 @@
                         "description": "Последние записи /var/log/messages",
                         "iid": "2cf86cd8a53547ae9f48f303f158534f",
                         "name": "/var/log/messages",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -1996,6 +2086,7 @@
                         "description": "Последние записи безопасности",
                         "iid": "ce66e723c9014dcfad538df55e8fb60b",
                         "name": "/var/log/secure",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -2008,6 +2099,7 @@
                         "description": "Сообщения ядра (последние 50)",
                         "iid": "6f08495f3e44405d817d6ae4b6bdaddb",
                         "name": "dmesg",
+                        "params": [],
                         "timeout": 15
                     }
                 ]
@@ -2024,6 +2116,7 @@
                         "description": "Быстрый обзор системы",
                         "iid": "c5300ea1a2c1494182569c5f22ed47f0",
                         "name": "Быстрый обзор",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -2036,6 +2129,7 @@
                         "description": "Размер домашних директорий всех пользователей",
                         "iid": "1cc04a4a462548f19f9548989f09755c",
                         "name": "Размер /home/*",
+                        "params": [],
                         "timeout": 60
                     },
                     {
@@ -2048,6 +2142,7 @@
                         "description": "Использование корневого раздела",
                         "iid": "1aacfa6e5eac48239daa601ba5f17d90",
                         "name": "Root usage %",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -2060,6 +2155,7 @@
                         "description": "Показать упавшие службы (топ 5)",
                         "iid": "54a88a620f0648518a819c50df6c7faa",
                         "name": "Упавшие службы (5)",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -2072,6 +2168,7 @@
                         "description": "Краткая сводка состояния",
                         "iid": "f99a2e6b2e6a46febfe31a42567f2d2c",
                         "name": "Сводка состояния",
+                        "params": [],
                         "timeout": 10
                     }
                 ]
@@ -2092,6 +2189,7 @@
                         "description": "Проверка связи с ya.ru",
                         "iid": "07cb0d0dc0ed4616946f7350bbf26bd2",
                         "name": "Пинг ya.ru",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -2104,6 +2202,7 @@
                         "description": "Проверка связи с Google DNS",
                         "iid": "e1afe93585224bfa8e1733599fb2b776",
                         "name": "Пинг 8.8.8.8",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -2178,6 +2277,7 @@
                         "description": "Информация о сетевых интерфейсах",
                         "iid": "fba7918ecae0410ebbcaaf33b60d25a6",
                         "name": "Сетевые интерфейсы",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -2190,6 +2290,7 @@
                         "description": "Таблица маршрутизации",
                         "iid": "42fe2e64a75d45b484f43b860157a810",
                         "name": "Таблица маршрутизации",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -2202,6 +2303,7 @@
                         "description": "ARP-таблица",
                         "iid": "bad97e0100d24a22bb9b5ec21e23926d",
                         "name": "ARP-таблица",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -2214,6 +2316,7 @@
                         "description": "Список подключений NetworkManager",
                         "iid": "05b33bae9ea749a383b8ff2d831e6b10",
                         "name": "Подключения NM",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -2226,6 +2329,7 @@
                         "description": "Статус устройств NetworkManager",
                         "iid": "53da71f1e6f54011be51ff3fbcaede59",
                         "name": "Устройства NM",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -2238,16 +2342,17 @@
                         "description": "DNS настройки",
                         "iid": "d9df7e02d9e64bd7a9170f8814160a7d",
                         "name": "DNS настройки",
+                        "params": [],
                         "timeout": 10
                     },
                     {
                         "commands": [
                             {
-                                "text": "nmcli connection down \"%param1%\" && nmcli connection up \"%param1%\"",
+                                "text": "con=$(printf '%s' '%param1:base64%' | base64 -d)\nnmcli connection up \"$con\"",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Переподключает соединение",
+                        "description": "Переподключает соединение (повторная активация без отдельного отключения)",
                         "iid": "fefe6e6f38a04f8b9268f32c3cfddef3",
                         "name": "Переподключить соединение",
                         "params": [
@@ -2258,11 +2363,13 @@
                     {
                         "commands": [
                             {
-                                "text": "nmcli connection down 'Проводное соединение 1' && nmcli connection modify 'Проводное соединение 1' ipv4.ignore-auto-dns yes ipv4.dns '10.89.87.63,10.89.87.1' && nmcli connection up 'Проводное соединение 1'",
+                                "background": false,
+                                "desktop_session": false,
+                                "text": "DNS='10.89.87.45,10.89.87.46,10.89.87.47'\ndevs=$(ip -4 route show default | awk '{for (i = 1; i < NF; i++) if ($i == \"dev\") print $(i + 1)}' | sort -u)\n[ -n \"$devs\" ] || { echo \"Нет маршрута по умолчанию\"; exit 1; }\nrc=0\nfor dev in $devs; do\n    uuid=$(nmcli -g UUID,DEVICE connection show --active | awk -F: -v d=\"$dev\" '$2 == d {print $1; exit}')\n    if [ -z \"$uuid\" ]; then echo \"$dev: не управляется NetworkManager\"; rc=1; continue; fi\n    name=$(nmcli -g connection.id connection show \"$uuid\")\n    nmcli connection modify \"$uuid\" ipv4.ignore-auto-dns yes ipv4.dns \"$DNS\" || { rc=1; continue; }\n    nmcli device reapply \"$dev\" >/dev/null 2>&1 || nmcli connection up \"$uuid\" >/dev/null || rc=1\n    echo \"$name ($dev): $(nmcli -g IP4.DNS device show \"$dev\")\"\ndone\nexit $rc",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Устанавливает ДИТ-овские DNS-серверы на проводном соединении",
+                        "description": "Устанавливает ДИТ-овские DNS-серверы на соединении с маршрутом по умолчанию (любой адаптер)",
                         "iid": "1511a9b4e22b4fdf8c1977d136fd7230",
                         "name": "Установка ДИТ-овских dns",
                         "params": [],
@@ -2271,11 +2378,11 @@
                     {
                         "commands": [
                             {
-                                "text": "nmcli connection down '%param1%' && nmcli connection modify '%param1%' ipv4.ignore-auto-dns yes ipv4.dns '%param2%,%param3%' && nmcli connection up '%param1%'",
+                                "text": "con=$(printf '%s' '%param1:base64%' | base64 -d)\ndns=$(printf '%s\\n' '%param2%' '%param3%' | grep -v '^ *$' | paste -sd, -)\n[ -n \"$dns\" ] || { echo \"Не заданы DNS-серверы\"; exit 1; }\nnmcli connection modify \"$con\" ipv4.ignore-auto-dns yes ipv4.dns \"$dns\" || exit 1\ndev=$(nmcli -g GENERAL.DEVICES connection show \"$con\")\nif [ -z \"$dev\" ] || ! nmcli device reapply \"$dev\" >/dev/null 2>&1; then\n    nmcli connection up \"$con\" >/dev/null || exit 1\nfi\necho \"$con: $(nmcli -g IP4.DNS connection show \"$con\")\"",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Устанавливает указанные DNS-серверы на выбранном соединении",
+                        "description": "Устанавливает указанные DNS-серверы на выбранном соединении (ДНС2 можно не задавать)",
                         "iid": "f00b73f049354f8fa70f918d76a6dfef",
                         "name": "Установка ДНС в интерфейс",
                         "params": [
@@ -2288,11 +2395,11 @@
                     {
                         "commands": [
                             {
-                                "text": "nmcli connection modify '%param1%' ipv4.method auto ipv4.dns '' ipv4.ignore-auto-dns no && nmcli connection up '%param1%'",
+                                "text": "con=$(printf '%s' '%param1:base64%' | base64 -d)\nnmcli connection modify \"$con\" ipv4.dns '' ipv4.ignore-auto-dns no || exit 1\ndev=$(nmcli -g GENERAL.DEVICES connection show \"$con\")\nif [ -z \"$dev\" ] || ! nmcli device reapply \"$dev\" >/dev/null 2>&1; then\n    nmcli connection up \"$con\" >/dev/null || exit 1\nfi\necho \"$con: $(nmcli -g IP4.DNS connection show \"$con\")\"",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Сбрасывает DNS-настройки соединения к автоматическим",
+                        "description": "Сбрасывает DNS-настройки соединения к автоматическим, адресация не меняется",
                         "iid": "b440abf6d62f459fa640d6771dc8e47a",
                         "name": "Сброс настроек интерфейса",
                         "params": [
@@ -2314,6 +2421,7 @@
                         "description": "Список доступных WiFi сетей",
                         "iid": "0cb01314575c415a867b40f1bd42cb12",
                         "name": "WiFi список",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -2326,6 +2434,7 @@
                         "description": "Сохраненные WiFi подключения",
                         "iid": "f86e275fe6cc4e839bff61341f8b8476",
                         "name": "WiFi сохраненные",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -2385,6 +2494,7 @@
                         "description": "Информация о беспроводных интерфейсах",
                         "iid": "47c7b86b5e7c4334b85425de64f54ada",
                         "name": "iwconfig",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -2397,6 +2507,7 @@
                         "description": "Сканирование WiFi сетей (iwlist)",
                         "iid": "9a86789e707049efa7ee3860d93f1a1c",
                         "name": "WiFi сканирование",
+                        "params": [],
                         "timeout": 20
                     },
                     {
@@ -2409,6 +2520,7 @@
                         "description": "Показать системные WiFi подключения",
                         "iid": "15f1d4a2f2e24beb8ba412b3af048c1a",
                         "name": "WiFi системные",
+                        "params": [],
                         "timeout": 10
                     }
                 ]
@@ -2425,6 +2537,7 @@
                         "description": "Показывает открытые порты и слушающие службы",
                         "iid": "4879502689c44bf686841e4fd0e6588c",
                         "name": "Открытые порты",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -2437,6 +2550,7 @@
                         "description": "Альтернатива ss для старых систем",
                         "iid": "28f96d208041454d89b9520321f1b289",
                         "name": "netstat",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -2528,6 +2642,7 @@
                         "description": "Статус firewall",
                         "iid": "f3920059455d4ffd9e2541718d586d35",
                         "name": "Статус firewall",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -2540,6 +2655,7 @@
                         "description": "Все правила firewall",
                         "iid": "3e3f03f0cdf4442cb03d81308c547ac2",
                         "name": "Правила firewall",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -2552,6 +2668,7 @@
                         "description": "Разрешённые службы",
                         "iid": "486d9103e3a943939799d59c3cd2386e",
                         "name": "Службы firewall",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -2594,6 +2711,7 @@
                         "description": "Правила iptables",
                         "iid": "ee1493980b1e4aba9dd7991156a4d458",
                         "name": "iptables список",
+                        "params": [],
                         "timeout": 15
                     }
                 ]
@@ -2767,6 +2885,7 @@
                                 "description": "Удаление старых логов (>30 дней)",
                                 "iid": "1125e75f5e5a4c8eb80bf41f47d4af3a",
                                 "name": "Очистка старых логов",
+                                "params": [],
                                 "timeout": 30
                             }
                         ]
@@ -2785,6 +2904,7 @@
                         "description": "Монтирование NFS/SMB в fstab",
                         "iid": "22a7240d6c2d4ec6a695b0bfb37475d0",
                         "name": "fstab NFS/SMB",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -2812,6 +2932,7 @@
                         "description": "Активные NFS/CIFS монтирования",
                         "iid": "f907a16d579b4afe864abf011f4aef00",
                         "name": "Активные монтирования",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -2871,6 +2992,7 @@
                         "description": "Использование диска NFS/CIFS",
                         "iid": "35becbadb3f24e1ca3b0bdfb908a37fb",
                         "name": "Диск NFS/CIFS",
+                        "params": [],
                         "timeout": 10
                     }
                 ]
@@ -2891,6 +3013,7 @@
                         "description": "Информация о системе (DMI)",
                         "iid": "f37247fc86a0442d907d6ae4c1279765",
                         "name": "DMI информация",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -2903,6 +3026,7 @@
                         "description": "Серийный номер системы",
                         "iid": "aec650d562c7413e9d616a813ae3af43",
                         "name": "Серийный номер",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -2915,6 +3039,7 @@
                         "description": "Серийный номер материнской платы",
                         "iid": "16950b36b8b64c2c97a7579b103b96ed",
                         "name": "Серийный номер платы",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -2927,6 +3052,7 @@
                         "description": "Список оборудования",
                         "iid": "aebc3de3bcfb4758a7fdea8f4166cd6a",
                         "name": "lshw",
+                        "params": [],
                         "timeout": 15
                     }
                 ]
@@ -2992,6 +3118,7 @@
                         "description": "PCI устройства",
                         "iid": "67b7b6bd47b94e42a2f2801c13a91f8e",
                         "name": "PCI устройства",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -3004,6 +3131,7 @@
                         "description": "USB устройства",
                         "iid": "7a6457fad5a2481dbb2bfd1295635399",
                         "name": "USB устройства",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -3016,6 +3144,7 @@
                         "description": "Полная информация о системе",
                         "iid": "262321ffe70f4a1c8ee693b05fa61dc8",
                         "name": "inxi полная",
+                        "params": [],
                         "timeout": 20
                     }
                 ]
@@ -3032,6 +3161,7 @@
                         "description": "Полная информация о системе для инвентаризации",
                         "iid": "f3fad3beaaf64254b4b9e38c4d0c38df",
                         "name": "Инвентаризация",
+                        "params": [],
                         "timeout": 20
                     },
                     {
@@ -3044,6 +3174,7 @@
                         "description": "Информация о hostname и системе",
                         "iid": "beada907d88147c9aef590b41d8931e3",
                         "name": "Hostname info",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -3056,6 +3187,7 @@
                         "description": "Уникальный ID машины",
                         "iid": "bc7af26c83e84d459c32aed64bffb754",
                         "name": "Machine ID",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -3068,6 +3200,7 @@
                         "description": "D-Bus Machine ID",
                         "iid": "d1384ad741444af9b71e7d14b94ba90b",
                         "name": "D-Bus ID",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -3080,6 +3213,7 @@
                         "description": "Краткая информация о процессоре",
                         "iid": "6f9f8bb1bc3c4afe86d42e70df5a8f88",
                         "name": "CPU кратко",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -3092,6 +3226,7 @@
                         "description": "Информация о памяти",
                         "iid": "19bcd11351e44ec184f846abf3c8456d",
                         "name": "Память кратко",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -3104,6 +3239,7 @@
                         "description": "Детальная информация о RAM",
                         "iid": "97aaa26bc6fc4021b10fd0c2a958dbf9",
                         "name": "RAM детально",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -3116,6 +3252,7 @@
                         "description": "Сканирование дисков SMART",
                         "iid": "5bece374754b4502a8e9c042d8accacf",
                         "name": "SMART сканирование",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -3128,6 +3265,7 @@
                         "description": "Информация о всех дисках",
                         "iid": "06a050c769e8446d95dcabe1c7bcd9ff",
                         "name": "Все диски info",
+                        "params": [],
                         "timeout": 30
                     }
                 ]
@@ -3148,6 +3286,7 @@
                         "description": "Полный бэкап системы",
                         "iid": "d5789ea99629419f8c45c2bde62cd6cf",
                         "name": "Полный бэкап",
+                        "params": [],
                         "timeout": 3600
                     },
                     {
@@ -3168,6 +3307,7 @@
                         "description": "Архивирует /etc и скачивает архив на машину оператора: ~/dno-tool-backups/<хост>_etc_<дата>.tar.gz",
                         "iid": "14a5d3c3b14749ea85523c1398efd065",
                         "name": "Бэкап /etc",
+                        "params": [],
                         "timeout": 120
                     },
                     {
@@ -3180,6 +3320,7 @@
                         "description": "Синхронизация /home в backup",
                         "iid": "f8306366f3a24e6e8741980f205319e0",
                         "name": "rsync /home",
+                        "params": [],
                         "timeout": 600
                     },
                     {
@@ -3259,6 +3400,7 @@
                         "description": "Сохранить список установленных пакетов",
                         "iid": "aa27455f8ecf45ebb93cbfe5221c087f",
                         "name": "Список пакетов",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -3271,6 +3413,7 @@
                         "description": "Список RPM пакетов",
                         "iid": "150cecf048a14acc8622b5dd6dd9a9a3",
                         "name": "RPM список",
+                        "params": [],
                         "timeout": 30
                     }
                 ]
@@ -3329,6 +3472,7 @@
                         "description": "Список задач cron",
                         "iid": "6e3ea3e136e2492db6c062c0534dd2c8",
                         "name": "crontab список",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -3356,6 +3500,7 @@
                         "description": "Очищает все задачи cron",
                         "iid": "241aaf5692654db1aa79b4972cdcfac6",
                         "name": "crontab очистить",
+                        "params": [],
                         "timeout": 10
                     }
                 ]
@@ -3372,6 +3517,7 @@
                         "description": "Устанавливает veyon-core",
                         "iid": "5e1da44e59bd43568a6a356aca692d55",
                         "name": "Установка",
+                        "params": [],
                         "timeout": 60
                     },
                     {
@@ -3408,6 +3554,7 @@
                         "description": "Удаляет veyon-core",
                         "iid": "2b712b5c769d4770873e3d8e0473d996",
                         "name": "Удаление",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -3420,6 +3567,7 @@
                         "description": "Перезапускает службу Veyon",
                         "iid": "b145258a98fb462fb13c993465029641",
                         "name": "Перезагрузка службы",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -3432,6 +3580,7 @@
                         "description": "Показывает конфигурацию Veyon",
                         "iid": "7dcb42d2af584c97bdb7195370b64632",
                         "name": "Показать конфигурацию",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -3444,6 +3593,7 @@
                         "description": "Статус службы Veyon",
                         "iid": "e25d4c78fbfa43f3ba0f242bb1c7dbc0",
                         "name": "Статус службы",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -3503,6 +3653,7 @@
                         "description": "Устанавливает обои всем пользователям\n\nСоседний автоматический вариант: «Обои текущего пользователя (автоопределение пользователя)».",
                         "iid": "3c8cb3ee6391436fbdc824464785633f",
                         "name": "Обои для всех",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -3516,6 +3667,7 @@
                         "description": "Устанавливает обои пользователю, вошедшему в систему\n\nУстанавливает обои только владельцу выбранного сеанса. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "997d68615bf84d4cb7e761ebe53d194d",
                         "name": "Обои текущего пользователя (автоопределение пользователя)",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -3529,6 +3681,7 @@
                         "description": "Устанавливает обои по умолчанию\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "68e53dc2026a42e4bacdcb92830dca02",
                         "name": "Установить обои",
+                        "params": [],
                         "timeout": 15
                     }
                 ]
@@ -3552,6 +3705,7 @@
                         "description": "Открывает ya.ru в Chromium\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.\n\nБраузер запускается отдельным SSH-шагом с флагом «Запустить и не ждать» (background: true); задержки и последующая автоматизация выполняются с ожиданием завершения.",
                         "iid": "9646d714565d49e688207cb1f52f4aca",
                         "name": "Открыть ya.ru",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -3654,6 +3808,7 @@
                         "description": "Закрывает все окна Chrome/Chromium",
                         "iid": "e3b1b94b3a574b81a531279206785d4e",
                         "name": "Закрыть Chrome",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -3718,6 +3873,7 @@
                         "description": "Назначает Okular программой для PDF по умолчанию для всех пользователей (/etc/xdg/mimeapps.list). Личный выбор пользователя имеет приоритет",
                         "iid": "b0eec104288046ada9c05a210860de92",
                         "name": "PDF в Okular (системно)",
+                        "params": [],
                         "timeout": 10
                     }
                 ]
@@ -3734,6 +3890,7 @@
                         "description": "Список сессий",
                         "iid": "9654cc6e5e0f45af8d60937ffabed5fe",
                         "name": "Список сессий",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -3761,6 +3918,7 @@
                         "description": "Блокирует экран во всех графических сеансах",
                         "iid": "1b66d74eab364668a2cc277ca3a0f9c1",
                         "name": "Заблокировать сеансы",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -3774,6 +3932,7 @@
                         "description": "Выход из KDE сессии\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "a5e0e2988a8141cfacb5184cb29e7b4f",
                         "name": "Выход из KDE",
+                        "params": [],
                         "timeout": 15
                     }
                 ]
@@ -3894,6 +4053,7 @@
                         "description": "Очистка рабочих столов от .py файлов\n\nСоседний автоматический вариант: «Очистка рабочего стола (автоопределение пользователя)».",
                         "iid": "8ba2957b024347a0a46f070967a55174",
                         "name": "Очистка рабочих столов",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -3907,6 +4067,7 @@
                         "description": "Очистка рабочих столов от .py файлов\n\nУдаляет .py-файлы только с рабочего стола владельца выбранного сеанса. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "fa5000507a1e4555beb1652bcf7b7353",
                         "name": "Очистка рабочего стола (автоопределение пользователя)",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -3919,6 +4080,7 @@
                         "description": "Просмотр истории команд пользователей\n\nСоседний автоматический вариант: «История команд (автоопределение пользователя)».",
                         "iid": "721be8127b714710acd8b8c9851cf167",
                         "name": "История команд",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -3932,6 +4094,7 @@
                         "description": "Просмотр истории команд пользователей\n\nПоказывает файлы истории только в домашнем каталоге владельца выбранного сеанса. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "a16077607428482e9fdfa8737eca9d9e",
                         "name": "История команд (автоопределение пользователя)",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -3945,6 +4108,7 @@
                         "description": "Очистка истории текущего пользователя\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "647297eca2784fe9beca1bd3cbdd7a99",
                         "name": "Очистка истории",
+                        "params": [],
                         "timeout": 10
                     }
                 ]
@@ -3963,6 +4127,7 @@
                 "description": "Статус принтеров",
                 "iid": "47cd68f0e4be41fe859af95d662c22b8",
                 "name": "Статус принтеров",
+                "params": [],
                 "timeout": 10
             },
             {
@@ -3975,6 +4140,7 @@
                 "description": "Доступные принтеры",
                 "iid": "1c15b90aa58f4eafb5a83328e6058a63",
                 "name": "Список принтеров",
+                "params": [],
                 "timeout": 10
             },
             {
@@ -3987,6 +4153,7 @@
                 "description": "Очередь печати",
                 "iid": "cdc91816d131428ea5e97db3b9152472",
                 "name": "Очередь печати",
+                "params": [],
                 "timeout": 10
             },
             {
@@ -3999,6 +4166,7 @@
                 "description": "Очистить очередь печати",
                 "iid": "93dfe72ffe434cbda1d34849d2eb27d5",
                 "name": "Очистить очередь",
+                "params": [],
                 "timeout": 10
             },
             {
@@ -4011,6 +4179,7 @@
                 "description": "Статус службы CUPS",
                 "iid": "6d55f4dda4c74578ababe385149e933d",
                 "name": "CUPS статус",
+                "params": [],
                 "timeout": 10
             },
             {
@@ -4023,6 +4192,7 @@
                 "description": "Перезапуск CUPS",
                 "iid": "ba02902101be43ad8f056ebbf7a31214",
                 "name": "Перезапуск CUPS",
+                "params": [],
                 "timeout": 15
             },
             {
@@ -4035,6 +4205,7 @@
                 "description": "Конфигурация принтеров",
                 "iid": "1cda1af9544840a299b0016c3fce1519",
                 "name": "Конфиг CUPS",
+                "params": [],
                 "timeout": 10
             }
         ]
@@ -4051,6 +4222,7 @@
                 "description": "Статус службы управления питанием",
                 "iid": "81b92fdd1a3840f1afb13b049d0aa7f8",
                 "name": "Upower статус",
+                "params": [],
                 "timeout": 10
             },
             {
@@ -4063,6 +4235,7 @@
                 "description": "Информация о батарее",
                 "iid": "e9079aaa09014561a70bfbb1a92d104c",
                 "name": "Статус батареи",
+                "params": [],
                 "timeout": 10
             },
             {
@@ -4075,6 +4248,7 @@
                 "description": "Уровень заряда батареи",
                 "iid": "50a3338d177e4783b113446ba2aca1ca",
                 "name": "Заряд батареи",
+                "params": [],
                 "timeout": 10
             },
             {
@@ -4087,6 +4261,7 @@
                 "description": "Ждущий режим (suspend)",
                 "iid": "f6cec2a9a7d046eab4c0660331e396f3",
                 "name": "Ждущий режим",
+                "params": [],
                 "timeout": 10
             },
             {
@@ -4099,6 +4274,7 @@
                 "description": "Спящий режим (hibernate)",
                 "iid": "e884cf6e655a4ca79b02d81b680dc251",
                 "name": "Спящий режим",
+                "params": [],
                 "timeout": 10
             },
             {
@@ -4111,6 +4287,7 @@
                 "description": "Гибридный спящий режим",
                 "iid": "b3fcea6edf664122ad7d529aa8ee6396",
                 "name": "Гибридный сон",
+                "params": [],
                 "timeout": 10
             },
             {
@@ -4130,6 +4307,7 @@
                         "description": "Отключает уход в сон для залогиненного пользователя KDE Plasma 5/6\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "d2726d4e141f4d25bf1866c2befc16c5",
                         "name": "Сон: запретить (KDE)",
+                        "params": [],
                         "timeout": 60
                     },
                     {
@@ -4147,6 +4325,7 @@
                         "description": "Возвращает уход в сон для залогиненного пользователя KDE Plasma 5/6\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "3d1b87f7d30d4aec9437253dfd4382a0",
                         "name": "Сон: разрешить (KDE)",
+                        "params": [],
                         "timeout": 60
                     },
                     {
@@ -4160,6 +4339,7 @@
                         "description": "Показывает настройки сна KDE залогиненного пользователя\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.",
                         "iid": "6763fba744e74b3a9e00a6a7cd9fcbd5",
                         "name": "Сон: статус (KDE)",
+                        "params": [],
                         "timeout": 30
                     }
                 ]
@@ -4176,6 +4356,7 @@
                         "description": "Запрещает сон системно: маскирует sleep-таргеты, logind в ignore",
                         "iid": "18f9b188df514e1fa3d6d59d51b0f584",
                         "name": "Сон: запретить (система)",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -4188,6 +4369,7 @@
                         "description": "Возвращает сон системно: снимает маски, удаляет запрет logind",
                         "iid": "1b5a2a24576a463d8c1815f4af097da5",
                         "name": "Сон: разрешить (система)",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -4200,6 +4382,7 @@
                         "description": "Показывает состояние sleep-таргетов и запрета logind",
                         "iid": "e436cfffd5fc4ae4b2a27e7c72c8e193",
                         "name": "Сон: статус (система)",
+                        "params": [],
                         "timeout": 30
                     }
                 ]
@@ -4220,6 +4403,7 @@
                         "description": "Запущенные контейнеры",
                         "iid": "f349f4fdef294d4a86accdf4c31f7b5e",
                         "name": "Docker ps",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -4232,6 +4416,7 @@
                         "description": "Все контейнеры",
                         "iid": "d470c392ca6b4b58aa6cfc97bdaeeb15",
                         "name": "Docker ps -a",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -4244,6 +4429,7 @@
                         "description": "Docker образы",
                         "iid": "230d81fe6ddf4dd783a52c0fd292badb",
                         "name": "Docker images",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -4256,6 +4442,7 @@
                         "description": "Использование диска Docker",
                         "iid": "c0376bd5594c49faa26d2f82239d3e71",
                         "name": "Docker disk usage",
+                        "params": [],
                         "timeout": 15
                     },
                     {
@@ -4268,6 +4455,7 @@
                         "description": "Статистика контейнеров",
                         "iid": "fc427f5b540a449db9af7d282e4fdf4f",
                         "name": "Docker stats",
+                        "params": [],
                         "timeout": 20
                     }
                 ]
@@ -4344,6 +4532,7 @@
                         "description": "Очистка неиспользуемых данных Docker",
                         "iid": "dd234822fcb74e1aa2590f0f472eabec",
                         "name": "Docker prune",
+                        "params": [],
                         "timeout": 60
                     }
                 ]
@@ -4877,6 +5066,7 @@
                         "description": "Открывает https://online.olimpiada.ru в Chromium на весь экран от имени залогиненного пользователя\n\nАвтоматическое определение пользователя. Требуется единственный активный локальный графический сеанс; при отсутствии или неоднозначности сеанса выполнение останавливается штатным механизмом. Пользовательские SSH-шаги выполняются от владельца этого сеанса в его окружении.\n\nБраузер запускается отдельным SSH-шагом с флагом «Запустить и не ждать» (background: true); задержки и последующая автоматизация выполняются с ожиданием завершения.",
                         "iid": "5af4d4e9769247eca04fca3e455014cd",
                         "name": "Открыть online.olimpiada.ru",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -4889,6 +5079,7 @@
                         "description": "Полностью сбрасывает правила ufw, затем разрешает LAN, DNS, NTP, Veyon, VNC и тестирующие системы и блокирует остальное",
                         "iid": "baad0e44fc0b427982921aea6382d0cc",
                         "name": "Настроить блокировку (ufw)",
+                        "params": [],
                         "timeout": 300
                     },
                     {
@@ -4901,6 +5092,7 @@
                         "description": "Полностью сбрасывает все правила ufw, отключает его автозапуск, разрешает трафик и включает IPv6",
                         "iid": "8858b77cc15c4c76a84df5cc35c58029",
                         "name": "Снять блокировку (ufw)",
+                        "params": [],
                         "timeout": 60
                     },
                     {
@@ -4913,6 +5105,7 @@
                         "description": "Проверяет: ufw активен, online.olimpiada.ru и зависимые хосты открываются, ya.ru/vk.com/google.com/deepseek.com заблокированы, LAN доступен",
                         "iid": "6cbaea90ece24e88a24bfb124c894ac5",
                         "name": "Диагностика блокировки",
+                        "params": [],
                         "timeout": 120
                     },
                     {
@@ -4925,6 +5118,7 @@
                         "description": "Выводит состояние ufw и правила olymp",
                         "iid": "63fbacb58fc147559de6336ed080cdbe",
                         "name": "Показать правила блокировки",
+                        "params": [],
                         "timeout": 15
                     }
                 ]
@@ -4941,6 +5135,7 @@
                         "description": "Информация о rosa-iso-info",
                         "iid": "d62be9e040ee4cfb863d0d2350c6ff39",
                         "name": "rosa-iso-info",
+                        "params": [],
                         "timeout": 10
                     },
                     {
@@ -4978,6 +5173,7 @@
                         "description": "Показывает занятость /, /home, все диски/разделы и таблицы разделов.",
                         "iid": "fdce6f4951dc431dabc8027a7d2fa42f",
                         "name": "Размеры разделов",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -4990,6 +5186,7 @@
                         "description": "Показывает, где стоит система, сколько занимают разделы и есть ли свободное место за корнем. В конце пишет понятный итог: можно ли расширить.",
                         "iid": "8a5570d130824240af541d0aa40b4bc9",
                         "name": "Проверить место под расширение /",
+                        "params": [],
                         "timeout": 30
                     },
                     {
@@ -5017,6 +5214,7 @@
                         "description": "Забирает все свободное место за разделом и отдает его корню /. Работает онлайн без перезагрузки, подходит для обычных разделов (ext4, btrfs, xfs) без LVM. Сначала запусти проверку места.",
                         "iid": "33ec9a509c414802816f63ac4b6e7676",
                         "name": "Расширить / на все свободное место",
+                        "params": [],
                         "timeout": 300
                     },
                     {
@@ -5029,6 +5227,7 @@
                         "description": "Показывает хвост /root/resize.log, место на / и /home, наличие бэкапов.",
                         "iid": "28ee562dc1564c269320317137296d52",
                         "name": "Просмотр лога расширения",
+                        "params": [],
                         "timeout": 30
                     }
                 ]
@@ -5049,6 +5248,7 @@
                         "description": "Установка САПР КОМПАС-3D v25 и Просмотрщика из репозитория АСКОН по умолчанию. Требуется лицензия вендора. Пакет install-kompas-v25 после установки не удалять.",
                         "iid": "b874c060a055475ca7eeb3e30e1db35e",
                         "name": "Установить КОМПАС-3D v25 (Все)",
+                        "params": [],
                         "timeout": 3600
                     },
                     {
@@ -5065,7 +5265,8 @@
                         "description": "Установка учебной версии КОМПАС-3D v25 из репозитория АСКОН по умолчанию. Требуется лицензия вендора. Пакет install-kompas-v25 после установки не удалять.",
                         "iid": "9f7004cadb0842c5bc3681125939e5c0",
                         "name": "Установить КОМПАС-3D v25 (Учебная)",
-                        "timeout": 3600
+                        "params": [],
+                        "timeout": 7200
                     },
                     {
                         "commands": [
