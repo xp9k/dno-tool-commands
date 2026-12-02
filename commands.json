@@ -2378,47 +2378,60 @@
                             {
                                 "background": false,
                                 "desktop_session": false,
-                                "text": "DNS='10.89.87.45,10.89.87.46,10.89.87.47'\ndevs=$(ip -4 route show default | awk '{for (i = 1; i < NF; i++) if ($i == \"dev\") print $(i + 1)}' | sort -u)\n[ -n \"$devs\" ] || { echo \"Нет маршрута по умолчанию\"; exit 1; }\nrc=0\nfor dev in $devs; do\n    uuid=$(nmcli -g UUID,DEVICE connection show --active | awk -F: -v d=\"$dev\" '$2 == d {print $1; exit}')\n    if [ -z \"$uuid\" ]; then echo \"$dev: не управляется NetworkManager\"; rc=1; continue; fi\n    name=$(nmcli -g connection.id connection show \"$uuid\")\n    nmcli connection modify \"$uuid\" ipv4.ignore-auto-dns yes ipv4.dns \"$DNS\" || { rc=1; continue; }\n    nmcli device reapply \"$dev\" >/dev/null 2>&1 || nmcli connection up \"$uuid\" >/dev/null || rc=1\n    echo \"$name ($dev): $(nmcli -g IP4.DNS device show \"$dev\")\"\ndone\nexit $rc",
+                                "text": "DNS='10.89.87.45,10.89.87.46,10.89.87.47'\ndevs=$(ip -4 route show default | awk '{for (i = 1; i < NF; i++) if ($i == \"dev\") print $(i + 1)}' | sort -u)\n[ -n \"$devs\" ] || { echo \"Нет маршрута по умолчанию\"; exit 1; }\nrc=0\nfor dev in $devs; do\n    uuid=$(nmcli -g UUID,DEVICE connection show --active | awk -F: -v d=\"$dev\" '$2 == d {print $1; exit}')\n    if [ -z \"$uuid\" ]; then echo \"$dev: не управляется NetworkManager\"; rc=1; continue; fi\n    name=$(nmcli -g connection.id connection show \"$uuid\")\n    nmcli connection modify \"$uuid\" ipv4.ignore-auto-dns yes ipv4.dns \"$DNS\" || { rc=1; continue; }\n    if ! nmcli -w 20 connection up \"$uuid\" >/dev/null; then\n        sleep 2\n        nmcli -w 20 connection up \"$uuid\" >/dev/null || { echo \"$name ($dev): не удалось перезапустить соединение\"; rc=1; continue; }\n    fi\n    echo \"$name ($dev): перезапущено, DNS: $(nmcli -g IP4.DNS device show \"$dev\")\"\ndone\nexit $rc",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Устанавливает ДИТ-овские DNS-серверы на соединении с маршрутом по умолчанию (любой адаптер)",
+                        "description": "Устанавливает ДИТ-овские DNS-серверы на соединении с маршрутом по умолчанию (любой адаптер) и сразу перезапускает соединение",
                         "iid": "1511a9b4e22b4fdf8c1977d136fd7230",
-                        "name": "Установка ДИТ-овских dns",
+                        "name": "Установка ДИТ-овских DNS",
                         "params": [],
-                        "timeout": 30
+                        "timeout": 60
                     },
                     {
                         "commands": [
                             {
-                                "text": "con=$(printf '%s' '%param1:base64%' | base64 -d)\ndns=$(printf '%s\\n' '%param2%' '%param3%' | grep -v '^ *$' | paste -sd, -)\n[ -n \"$dns\" ] || { echo \"Не заданы DNS-серверы\"; exit 1; }\nnmcli connection modify \"$con\" ipv4.ignore-auto-dns yes ipv4.dns \"$dns\" || exit 1\ndev=$(nmcli -g GENERAL.DEVICES connection show \"$con\")\nif [ -z \"$dev\" ] || ! nmcli device reapply \"$dev\" >/dev/null 2>&1; then\n    nmcli connection up \"$con\" >/dev/null || exit 1\nfi\necho \"$con: $(nmcli -g IP4.DNS connection show \"$con\")\"",
+                                "text": "con=$(printf '%s' '%param1:base64%' | base64 -d)\ndns=$(printf '%s\\n' '%param2%' '%param3%' | grep -v '^ *$' | paste -sd, -)\n[ -n \"$dns\" ] || { echo \"Не заданы DNS-серверы\"; exit 1; }\nnmcli connection modify \"$con\" ipv4.ignore-auto-dns yes ipv4.dns \"$dns\" || exit 1\nif ! nmcli -w 20 connection up \"$con\" >/dev/null; then\n    sleep 2\n    nmcli -w 20 connection up \"$con\" >/dev/null || { echo \"$con: не удалось перезапустить соединение\"; exit 1; }\nfi\necho \"$con: перезапущено, DNS: $(nmcli -g IP4.DNS connection show \"$con\")\"",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Устанавливает указанные DNS-серверы на выбранном соединении (ДНС2 можно не задавать)",
+                        "description": "Устанавливает указанные DNS-серверы на выбранном соединении (ДНС2 можно не задавать) и сразу перезапускает соединение",
                         "iid": "f00b73f049354f8fa70f918d76a6dfef",
-                        "name": "Установка ДНС в интерфейс",
+                        "name": "Установка DNS в интерфейс",
                         "params": [
                             "Интерфейс",
                             "ДНС1",
                             "ДНС2"
                         ],
-                        "timeout": 30
+                        "timeout": 60
                     },
                     {
                         "commands": [
                             {
-                                "text": "con=$(printf '%s' '%param1:base64%' | base64 -d)\nnmcli connection modify \"$con\" ipv4.dns '' ipv4.ignore-auto-dns no || exit 1\ndev=$(nmcli -g GENERAL.DEVICES connection show \"$con\")\nif [ -z \"$dev\" ] || ! nmcli device reapply \"$dev\" >/dev/null 2>&1; then\n    nmcli connection up \"$con\" >/dev/null || exit 1\nfi\necho \"$con: $(nmcli -g IP4.DNS connection show \"$con\")\"",
+                                "text": "# Переводит DNS на автоматические (от DHCP): меняются только ipv4.dns и ipv4.ignore-auto-dns,\n# адрес, маска, шлюз и способ адресации не трогаются\ndevs=$(ip -4 route show default | awk '{for (i = 1; i < NF; i++) if ($i == \"dev\") print $(i + 1)}' | sort -u)\n[ -n \"$devs\" ] || { echo \"Нет маршрута по умолчанию\"; exit 1; }\nrc=0\nfor dev in $devs; do\n    uuid=$(nmcli -g UUID,DEVICE connection show --active | awk -F: -v d=\"$dev\" '$2 == d {print $1; exit}')\n    if [ -z \"$uuid\" ]; then echo \"$dev: не управляется NetworkManager\"; rc=1; continue; fi\n    name=$(nmcli -g connection.id connection show \"$uuid\")\n    if [ \"$(nmcli -g ipv4.method connection show \"$uuid\")\" != auto ]; then\n        echo \"$name ($dev): адрес задан вручную, DHCP не используется, автоматических DNS не будет; не изменено\"\n        rc=1; continue\n    fi\n    ip_before=$(nmcli -g IP4.ADDRESS,IP4.GATEWAY device show \"$dev\" | paste -sd' ' -)\n    nmcli connection modify \"$uuid\" ipv4.dns '' ipv4.ignore-auto-dns no || { rc=1; continue; }\n    if ! nmcli -w 20 connection up \"$uuid\" >/dev/null; then\n        sleep 2\n        nmcli -w 20 connection up \"$uuid\" >/dev/null || { echo \"$name ($dev): не удалось перезапустить соединение\"; rc=1; continue; }\n    fi\n    ip_after=$(nmcli -g IP4.ADDRESS,IP4.GATEWAY device show \"$dev\" | paste -sd' ' -)\n    dns=$(nmcli -g IP4.DNS device show \"$dev\")\n    if [ -n \"$dns\" ]; then\n        echo \"$name ($dev): перезапущено, DNS от DHCP: $dns\"\n    else\n        echo \"$name ($dev): перезапущено, но DHCP не выдал DNS-серверов\"\n        rc=1\n    fi\n    if [ \"$ip_before\" = \"$ip_after\" ]; then\n        echo \"  IP и шлюз без изменений: $ip_after\"\n    else\n        echo \"  Внимание: IP или шлюз изменились: $ip_before -> $ip_after\"\n    fi\ndone\nexit $rc",
                                 "type": "ssh"
                             }
                         ],
-                        "description": "Сбрасывает DNS-настройки соединения к автоматическим, адресация не меняется",
+                        "description": "Переводит DNS на автоматические (от DHCP) на соединении с маршрутом по умолчанию (любой адаптер) и сразу перезапускает его; адрес, маска, шлюз и способ адресации не меняются, после перезапуска это проверяется. Соединение с адресом вручную не трогается",
+                        "iid": "413a7ca807004aaa9c8765c65dbcf7ac",
+                        "name": "DNS автоматически (без изменения IP)",
+                        "params": [],
+                        "timeout": 60
+                    },
+                    {
+                        "commands": [
+                            {
+                                "text": "con=$(printf '%s' '%param1:base64%' | base64 -d)\nnmcli connection modify \"$con\" ipv4.dns '' ipv4.ignore-auto-dns no || exit 1\nif ! nmcli -w 20 connection up \"$con\" >/dev/null; then\n    sleep 2\n    nmcli -w 20 connection up \"$con\" >/dev/null || { echo \"$con: не удалось перезапустить соединение\"; exit 1; }\nfi\necho \"$con: перезапущено, DNS: $(nmcli -g IP4.DNS connection show \"$con\")\"",
+                                "type": "ssh"
+                            }
+                        ],
+                        "description": "Сбрасывает DNS-настройки соединения к автоматическим (адресация не меняется) и сразу перезапускает соединение",
                         "iid": "b440abf6d62f459fa640d6771dc8e47a",
                         "name": "Сброс настроек интерфейса",
                         "params": [
                             "Интерфейс"
                         ],
-                        "timeout": 30
+                        "timeout": 60
                     }
                 ]
             },
